@@ -8,9 +8,11 @@
 <p>The project combines classic Snake gameplay with multiple game modes, accounts, achievements, seasonal progression, unlockable content and customizable displays.</p>
 
 <p><strong>Latest Development Version: V1.3 SZN-2</strong><br>
-  <a href="https://github.com/jaycharanDheekshadh/JDAKE-Snake-Game/wiki/Version-V1.3-SZN-2">
-    <img src="https://img.shields.io/badge/🐍%20V1.3%20SZN--2-Latest%20Release-blue?style=for-the-badge&logo=github" alt="V1.3 SZN-2 Latest Release">
+ 
+  <a href="https://github.com/jaycharanDheekshadh/JDAKE-Snake-Game/releases/tag/V1.3">
+    <img src="https://img.shields.io/badge/🐍%20V1.3%20SZN--2-LATEST%20RELEASE-blue?style=for-the-badge&logo=github" alt="JDAKE V1.3 SZN-2 Latest Release">
   </a><br>
+</div>
 </div>
 <strong>Planned Release: December 6, 2026</strong></p>
 
