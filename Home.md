@@ -1,27 +1,24 @@
-
 <h1>🐍 JDAKE Snake Game Wiki</h1>
 
 <p><strong>Welcome to the official JDAKE Snake Game Wiki!</strong></p>
 
 <p>JDAKE is a hardware-based Snake game developed by <strong>Jaycharan Dheekshadh</strong>.</p>
 
-<p>The project combines classic Snake gameplay with multiple game modes, five unique worlds, boss battles, player accounts, achievements, seasonal progression, unlockable content and customizable displays.</p>
+<p>The project combines classic Snake gameplay with 11 game modes, five unique worlds, adaptive boss battles, an offline Wi-Fi leaderboard, player accounts, achievements, seasonal progression, unlockable content and customizable displays.</p>
 
-<p><strong>Latest Development Version: V1.3 SZN-2</strong></p>
+<p><strong>Latest Version: V1.4 ULTRA</strong></p>
 
 <p>
-  <a href="https://github.com/jaycharanDheekshadh/JDAKE-Snake-Game/releases/tag/V1.3">
-    <img src="https://img.shields.io/badge/%F0%9F%90%8D%20V1.3%20SZN--2-DEVELOPMENT%20BUILD-blue?style=for-the-badge&amp;logo=github" alt="JDAKE V1.3 SZN-2 Latest Development Version">
+  <a href="https://github.com/jaycharanDheekshadh/JDAKE-Snake-Game/releases/tag/V1.4_ULTRA">
+    <img src="https://img.shields.io/badge/%F0%9F%90%8D%20V1.4%20ULTRA-LATEST%20RELEASE-blue?style=for-the-badge&amp;logo=github" alt="JDAKE V1.4 ULTRA Latest Release">
   </a>
 </p>
 
-<p><strong>Planned Release: December 7, 2026</strong></p>
-
-<p><strong>Previous Stable Release: V1.2 ULTRA</strong></p>
+<p><strong>Previous Stable Release: V1.3 SZN-2</strong></p>
 
 <p>
-  <a href="https://github.com/jaycharanDheekshadh/JDAKE-Snake-Game/releases/tag/V1.2_ULTRA">
-    <img src="https://img.shields.io/badge/V1.2%20ULTRA-RELEASE%20NOTES-blue?style=for-the-badge&amp;logo=github" alt="V1.2 ULTRA Release Notes">
+  <a href="https://github.com/jaycharanDheekshadh/JDAKE-Snake-Game/releases/tag/V1.3">
+    <img src="https://img.shields.io/badge/V1.3%20SZN--2-RELEASE%20NOTES-blue?style=for-the-badge&amp;logo=github" alt="V1.3 SZN-2 Release Notes">
   </a>
 </p>
 
@@ -29,11 +26,11 @@
 
 <h2>🎮 About the Game</h2>
 
-<p>JDAKE is more than just a classic Snake game. It includes multiple game modes, five unique worlds, boss battles, ranked competition, account management, unlockable rewards and extensive progression systems.</p>
+<p>JDAKE is more than just a classic Snake game. It includes 11 game modes, five unique worlds, adaptive boss battles, ranked competition, an on-demand Wi-Fi leaderboard, account management, unlockable rewards and extensive progression systems.</p>
 
 <p>The game originally started on the Arduino Mega 2560 platform and later expanded to the ESP32 platform.</p>
 
-<p>JDAKE V1.3 SZN-2 supports two separately maintained ESP32 display editions: <strong>OLED Edition</strong> and <strong>TFT Edition</strong>.</p>
+<p>JDAKE V1.4 ULTRA supports two separately maintained ESP32 display editions: <strong>OLED Edition</strong> and <strong>TFT Edition</strong>.</p>
 
 <hr>
 
@@ -57,9 +54,9 @@
   <li>ESP32 Dev Module / ESP32-WROOM</li>
   <li>1.9-inch ST7789 TFT display</li>
   <li>170×320 native resolution</li>
-  <li>Landscape runtime: 320×170</li>
+  <li>Landscape runtime: 320×170 (streamed via a 640-byte scanline buffer)</li>
   <li>HW-504 joystick</li>
-  <li>Full-colour graphics and interfaces</li>
+  <li>Full-colour RGB565 graphics and interfaces</li>
   <li>Colour-coded standard, mid and premium food</li>
   <li>Distinct power-up colours</li>
   <li>World-specific visual environments</li>
@@ -94,15 +91,16 @@
 
 <ul>
   <li>4 difficulty levels: Easy, Normal, Hard and Extreme</li>
-  <li>5 game modes</li>
+  <li>11 game modes (including 6 new V1.4 ULTRA special modes)</li>
   <li>5 unique game worlds</li>
   <li>World-specific obstacles and environments</li>
-  <li>World boss battles</li>
+  <li>Adaptive Boss AI encounters</li>
   <li>Five-stage Boss Rush</li>
   <li>Champion Tournament (Ranked)</li>
   <li>20 ranked levels</li>
   <li>Season-based Ranked progression</li>
   <li>Ranked Record Book and season archive</li>
+  <li>On-demand Wi-Fi Local Account Leaderboard (<code>JDAKE-ARCADE</code> hotspot)</li>
   <li>Player accounts (up to 6 accounts)</li>
   <li>9 achievements</li>
   <li>Survival medals</li>
@@ -116,7 +114,7 @@
   <li>Run Recap</li>
   <li>Hardware Diagnostics</li>
   <li>5 Custom Startup Screens</li>
-  <li>Ranked protection and inactivity decay</li>
+  <li>Ranked protection and 2-hour active inactivity decay</li>
   <li>Statistics and progress tracking</li>
   <li>EEPROM-compatible save system</li>
   <li>Display customization</li>
@@ -127,7 +125,7 @@
 
 <h2>🌍 Game Worlds</h2>
 
-<p>JDAKE now features <strong>five unique worlds</strong>.</p>
+<p>JDAKE features <strong>five unique worlds</strong>.</p>
 
 <ol>
   <li><strong>Jungle Ruins</strong> – Explore ancient jungle environments.</li>
@@ -137,7 +135,7 @@
   <li><strong>Abyssal Depths</strong> – Explore a mysterious underwater environment.</li>
 </ol>
 
-<p>Each world features its own environment, obstacles and boss encounter.</p>
+<p>Each world features its own environment, obstacles and Adaptive Boss AI encounter.</p>
 
 <h3>World Unlock Progression</h3>
 
@@ -174,7 +172,7 @@
 
 <h3>🌊 World 5 – Abyssal Depths</h3>
 
-<p>Abyssal Depths is the fifth world introduced in the expanded V1.3 SZN-2 progression system.</p>
+<p>Abyssal Depths is the fifth world in the expanded world progression system.</p>
 
 <p>Features include:</p>
 
@@ -193,7 +191,9 @@
 
 <h2>⚔️ Game Modes</h2>
 
-<p>JDAKE includes five main game modes.</p>
+<p>JDAKE V1.4 ULTRA includes <strong>11 game modes</strong>.</p>
+
+<h3>Core Modes</h3>
 
 <ul>
   <li><strong>Normal Mode:</strong> Classic Snake gameplay.</li>
@@ -203,9 +203,20 @@
   <li><strong>Boss Rush:</strong> Challenge all five world bosses in one continuous sequence.</li>
 </ul>
 
+<h3>V1.4 ULTRA Special Modes</h3>
+
+<ul>
+  <li><strong>Rival Snake:</strong> Race an AI rival snake to 50 points for the same food, or force it to crash.</li>
+  <li><strong>Blackout Mode:</strong> Navigate the arena with only a small circular light radius around the snake's head.</li>
+  <li><strong>Enemy Wave:</strong> Survive 10 escalating waves of up to 3 AI enemy snakes (<strong>Scout</strong>, <strong>Hunter</strong>, and <strong>Blocker</strong>).</li>
+  <li><strong>Infection Mode:</strong> Collect 8 foods within 60 seconds before the infection spreads from tail to head.</li>
+  <li><strong>Last Seconds:</strong> Start with 30 seconds on the clock; each food adds +2 seconds (capped at 45 seconds).</li>
+  <li><strong>Starvation Mode:</strong> Start at 6 segments and lose 1 tail segment every 4 seconds unless you eat to reset the hunger timer.</li>
+</ul>
+
 <h3>🏆 Boss Rush – Five Stages</h3>
 
-<p>Boss Rush has been expanded from four to five stages to include Abyssal Depths.</p>
+<p>Boss Rush includes all five worlds with <strong>Adaptive Boss AI</strong> that tracks your recent movement patterns to counter dominant routes.</p>
 
 <table>
   <thead>
@@ -243,7 +254,7 @@
 <ul>
   <li>Five consecutive boss battles</li>
   <li>3 starting lives</li>
-  <li>Boss-specific attack patterns</li>
+  <li>Adaptive boss attack patterns</li>
   <li>Horizontal beam attacks</li>
   <li>Vertical beam attacks</li>
   <li>Targeted-area attacks</li>
@@ -260,6 +271,22 @@
 
 <hr>
 
+<h2>📶 Wi-Fi Local Account Leaderboard</h2>
+
+<p>JDAKE V1.4 ULTRA introduces an on-demand <strong>ESP32 SoftAP Web Leaderboard</strong> that runs completely offline without a router or internet connection.</p>
+
+<ul>
+  <li>Open <strong>Settings → WiFi Leaderboard</strong> to start the hotspot.</li>
+  <li>Connect any phone or computer to the Wi-Fi network <code>JDAKE-ARCADE</code>.</li>
+  <li>Open <code>http://192.168.4.1</code> in a web browser.</li>
+  <li>View live sorted tables for <strong>Champion Tournament (JRP, Rank, Round)</strong> and <strong>Best Easy, Normal, Hard, and Extreme</strong> scores across all local accounts.</li>
+  <li>Press the joystick button to stop the web server and turn Wi-Fi off.</li>
+  <li>If you didn't connect to the <code>JDAKE-ARCADE</code> network then the page may not load.</li>
+  <li>Inorder to get the network visible, click the <strong>WIFI Leaderboard</strong> option in settings page 7</li>
+</ul>
+
+<hr>
+
 <h2>🏆 Ranked System</h2>
 
 <p>Champion Tournament features a competitive progression system using JRP (JDAKE Ranked Points).</p>
@@ -268,8 +295,8 @@
   <li>20 ranked levels</li>
   <li>Rank promotion and demotion</li>
   <li>Rank-specific animations and icons</li>
-  <li>JRP Shield protection</li>
-  <li>Ranked inactivity and Elo decay</li>
+  <li>JRP Shield protection (below Gold I)</li>
+  <li>Ranked inactivity and Elo decay (2-hour active timer with a 15-minute warning for Gold I and above)</li>
   <li>Seasonal progression and rewards</li>
   <li>Season 2 peak-rank tracking</li>
   <li>Ranked Record Book</li>
@@ -406,7 +433,7 @@
 
 <h2>💾 Save &amp; Resume</h2>
 
-<p>JDAKE V1.3 SZN-2 introduces a Save &amp; Resume system for eligible game modes.</p>
+<p>JDAKE includes a Save &amp; Resume system for eligible game modes.</p>
 
 <p><strong>Supported modes:</strong></p>
 
@@ -440,6 +467,7 @@
   <li>Ranked runs cannot be saved.</li>
   <li>World Mode runs cannot be saved.</li>
   <li>Boss Rush runs cannot be saved.</li>
+  <li>V1.4 special mode runs cannot be saved.</li>
 </ul>
 
 <p>Active power-up effects and on-board power-up objects are cleared when a saved run is restored.</p>
@@ -471,7 +499,7 @@
 
 <h2>🧪 Hardware Diagnostics</h2>
 
-<p>JDAKE V1.3 SZN-2 includes a dedicated Hardware Diagnostics menu.</p>
+<p>JDAKE includes a dedicated Hardware Diagnostics menu.</p>
 
 <p>It contains four tests:</p>
 
@@ -636,6 +664,8 @@
 <ul>
   <li>Wire</li>
   <li>EEPROM (ESP32 Arduino core)</li>
+  <li>WiFi (ESP32 Arduino core)</li>
+  <li>WebServer (ESP32 Arduino core)</li>
   <li>Adafruit GFX Library</li>
   <li>Adafruit SSD1306</li>
 </ul>
@@ -645,6 +675,8 @@
 <ul>
   <li>SPI</li>
   <li>EEPROM (ESP32 Arduino core)</li>
+  <li>WiFi (ESP32 Arduino core)</li>
+  <li>WebServer (ESP32 Arduino core)</li>
   <li>Adafruit GFX Library</li>
   <li>Adafruit ST7735 and ST7789 Library</li>
 </ul>
@@ -657,7 +689,7 @@
 
 <p>It remains documented for users of older versions.</p>
 
-<p><strong>The Mega 2560 is not the target board for the V1.3 SZN-2 ESP32 editions.</strong></p>
+<p><strong>The Mega 2560 is not the target board for the V1.3+ ESP32 editions.</strong></p>
 
 <h3>Legacy OLED Connections</h3>
 
@@ -714,7 +746,7 @@
   <li>Run Recap information</li>
 </ul>
 
-<p>The ESP32 editions use EEPROM-compatible storage, while older Mega versions use the Arduino Mega's built-in EEPROM.</p>
+<p>The ESP32 editions use EEPROM-compatible storage (3072 bytes), while older Mega versions use the Arduino Mega's built-in EEPROM.</p>
 
 <p>The OLED and TFT editions use compatible account and progression save layouts.</p>
 
@@ -747,8 +779,6 @@
 
 <h3>V1.3 SZN-2</h3>
 
-<p><strong>Planned Release: December 7, 2026</strong></p>
-
 <ul>
   <li>ESP32 platform support.</li>
   <li>Separate OLED and TFT editions.</li>
@@ -771,6 +801,15 @@
   <li>Distinct world environments.</li>
   <li>Shield-specific visual effects.</li>
   <li>Display-specific rendering improvements.</li>
+</ul>
+
+<h3>V1.4 ULTRA</h3>
+
+<ul>
+  <li>Six new game modes: Rival Snake, Blackout Mode, Enemy Wave (10 waves with Scout, Hunter, and Blocker AI), Infection Mode, Last Seconds, and Starvation Mode.</li>
+  <li>Adaptive Boss AI that tracks player movement tendencies and counters dominant routes.</li>
+  <li>On-demand Wi-Fi Local Account Leaderboard (<code>JDAKE-ARCADE</code> hotspot at <code>http://192.168.4.1</code>).</li>
+  <li>Updated Ranked JRP decay timer to 2 hours (120 minutes) with a 15-minute warning for non-RTC ESP32 builds and safe EEPROM migration on boot.</li>
 </ul>
 
 <hr>
@@ -827,8 +866,8 @@
 
 <p>Thank you for visiting the official JDAKE Snake Game Wiki!</p>
 
-<p>Have fun playing, exploring all five worlds, completing challenges, defeating all five Boss Rush bosses and climbing the Ranked ladder.</p>
+<p>Have fun playing, exploring all five worlds, conquering all 11 game modes, defeating all five Boss Rush bosses and climbing the Ranked ladder.</p>
 
-<p><strong>One game. Two display editions. Five worlds. Five boss stages. Endless challenges.</strong></p>
+<p><strong>One game. Two display editions. Five worlds. Eleven modes. Endless challenges.</strong></p>
 
 <h3>🐍 Welcome to JDAKE!</h3>
