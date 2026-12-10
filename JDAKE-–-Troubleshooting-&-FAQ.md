@@ -1,22 +1,21 @@
-
-<h1>🛠️ JDAKE Snake Game – Troubleshooting & FAQ</h1>
+<h1>🛠️ JDAKE Snake Game – Troubleshooting &amp; FAQ</h1>
 
 <p>
-  Welcome to the official <strong>JDAKE V1.3 SZN-2 Troubleshooting Guide!</strong>
+  Welcome to the official <strong>JDAKE V1.4 ULTRA Troubleshooting Guide!</strong>
   This page covers common issues, possible causes and solutions for
   both ESP32 display editions and the legacy Arduino Mega 2560 edition.
 </p>
 
 <p>
   Topics include hardware connections, OLED and TFT displays,
-  joystick input, USB drivers, Arduino IDE, gameplay, World Mode,
-  Boss Rush, Ranked progression, accounts, saving, diagnostics
-  and the new V1.3 systems.
+  joystick input, USB drivers, Arduino IDE, gameplay, V1.4 ULTRA special modes,
+  Enemy AI, Adaptive Boss AI, the offline Wi-Fi Leaderboard, World Mode,
+  Boss Rush, Ranked progression, accounts, saving and diagnostics.
 </p>
 
 <p>
-  <strong>Current Version: V1.3 SZN-2</strong><br>
-  <strong>Version Date: December 6, 2026</strong>
+  <strong>Current Version: V1.4 ULTRA</strong><br>
+  <strong>Version Date: December 10, 2026</strong>
 </p>
 
 <hr>
@@ -90,7 +89,7 @@
   <li>Check CS is connected to GPIO 13.</li>
   <li>Check BLK is connected to 3.3V.</li>
   <li>Make sure the Adafruit ST7735/ST7789 and Adafruit GFX libraries are installed.</li>
-  <li>Verify that the display is initialized using the correct dimensions.</li>
+  <li>Verify that the display is initialized using <code>tft.init(170, 320);</code> and <code>tft.setRotation(1);</code>.</li>
   <li>Check that the SPI communication settings match the TFT wiring.</li>
 </ul>
 
@@ -98,20 +97,20 @@
 
 <ul>
   <li>Check that the display's native resolution is 170 × 320.</li>
-  <li>Check the display rotation setting.</li>
-  <li>The JDAKE TFT runtime uses landscape orientation at 320 × 170.</li>
+  <li>Check the display rotation setting (<code>tft.setRotation(1);</code>).</li>
+  <li>The JDAKE TFT runtime uses landscape orientation at 320 × 170, scaled from the 128 × 64 logical canvas via a 640-byte scanline buffer.</li>
   <li>Check text positions and drawing coordinates.</li>
   <li>Check whether any menu elements extend beyond the visible area.</li>
   <li>Report overlapping menus, clipped text or cramped screens as bugs.</li>
 </ul>
 
-<h4>Q: My TFT displays incorrect colours.</h4>
+<h4>Q: My TFT displays incorrect colours or looks too dim.</h4>
 
 <ul>
+  <li>Open <strong>Settings → TFT Theme</strong> and check your selected colour palette and colour intensity level (32–255).</li>
   <li>Verify that the correct ST7789 driver is being used.</li>
   <li>Check the RGB565 colour definitions.</li>
-  <li>Check whether the display initialization and rotation settings are correct.</li>
-  <li>Run the TFT colour test to check the display's colour rendering.</li>
+  <li>Run <strong>Settings → Hardware Diag → Display Test</strong> (ST7789 RGB Test) to verify Red, Green, Blue and White rendering.</li>
   <li>Inspect the display wiring and SPI communication.</li>
 </ul>
 
@@ -177,7 +176,7 @@
 
 <h3>Q: What are the default ESP32 joystick thresholds?</h3>
 
-<p>The V1.3 ESP32 sketches use these thresholds:</p>
+<p>The V1.4 ULTRA ESP32 sketches use these thresholds:</p>
 
 <pre><code>#define JOYSTICK_LOW 1400
 #define JOYSTICK_HIGH 2600</code></pre>
@@ -286,10 +285,9 @@
   <li>Check the EEPROM read and write functions.</li>
   <li>Verify that EEPROM addresses do not overlap.</li>
   <li>Check whether the relevant save function is called after data changes.</li>
-  <li>Make sure the board is not being reset or powered off while a save operation is taking place.</li>
+  <li>Wait at least 1 second after a menu change before unplugging power so the debounced flash commit (<code>jdakeCommitEepromIfDue()</code>) finishes writing to flash.</li>
   <li>Confirm that the correct account is active.</li>
   <li>Check whether EEPROM initialization succeeds.</li>
-  <li>Verify that ESP32 modifications are committed to flash.</li>
 </ul>
 
 <h3>Q: Does ESP32 use the same EEPROM system as Arduino Mega?</h3>
@@ -304,44 +302,38 @@
 <pre><code>EEPROM.begin(3072);</code></pre>
 
 <p>
-  After modifying data, the application must commit the changes
+  After modifying data, the application commits the changes
   to flash storage using:
 </p>
 
 <pre><code>EEPROM.commit();</code></pre>
 
 <p>
-  JDAKE uses EEPROM helper functions to track modified data
-  and manage commits.
+  JDAKE uses helper functions (<code>jdakeEepromUpdate</code>,
+  <code>jdakeEepromPut</code> and <code>jdakeCommitEepromIfDue</code>)
+  to track modified bytes and debounce commits to reduce flash wear.
 </p>
 
-<h3>Q: My Hardware Diagnostics Storage Check shows 2048 bytes. Is that the actual storage size?</h3>
+<h3>Q: What size should Hardware Diagnostics Storage Check display?</h3>
 
 <p>
-  There is a known display-label mismatch in the current V1.3
-  diagnostic screen.
+  In JDAKE V1.4 ULTRA, Storage Check correctly displays
+  <code>SIZE: 3072 BYTES</code> alongside <code>EEPROM: READY</code>
+  and <code>READ ACCESS: OK</code>.
 </p>
 
-<ul>
-  <li>The actual EEPROM-compatible allocation in the sketch is <strong>3072 bytes</strong>.</li>
-  <li>The Storage Check screen currently displays <code>SIZE: 2048 BYTES</code>.</li>
-  <li>The displayed 2048-byte label is outdated and does not represent the configured allocation.</li>
-  <li>The Storage Check performs a read-access check and does not intentionally modify player save data.</li>
-</ul>
-
 <p>
-  This is a diagnostic text issue, not evidence that the storage
-  allocation is only 2048 bytes. The label should be corrected
-  in a future firmware update.
+  If your board still shows <code>SIZE: 2048 BYTES</code>, you are running
+  an older V1.3 build. Upload the latest V1.4 ULTRA sketch for your edition.
 </p>
 
 <h3>Q: My selected snake skin or accessory resets after restarting.</h3>
 
 <ul>
   <li>Check whether the selected skin or accessory is written to persistent storage.</li>
+  <li>Wait a moment after saving so the debounced EEPROM commit completes before turning off the ESP32.</li>
   <li>Verify that the same account data address is used when saving and loading.</li>
   <li>Check that the selected style value is within the valid range supported by the sketch.</li>
-  <li>For ESP32, verify that the save operation is committed.</li>
   <li>Check whether the selected cosmetic is permanent or a temporary Daily Task reward.</li>
 </ul>
 
@@ -385,7 +377,7 @@
   <li>Check the food spawning function.</li>
   <li>Verify that food coordinates are inside the game board.</li>
   <li>Check whether food spawning avoids occupied snake positions and obstacles.</li>
-  <li>For the TFT Edition, check food colour and shape rendering.</li>
+  <li>For the TFT Edition, check food colour and shape rendering (Red = 1 pt, Orange = 5 pts, Yellow = 10 pts).</li>
   <li>Verify that the food type is within its supported range.</li>
 </ul>
 
@@ -428,7 +420,7 @@
   <li>Confirm that the required difficulty progress has been saved.</li>
   <li>Check whether the active account has the required world completion data.</li>
   <li>Explore the selected world and overcome its obstacles.</li>
-  <li>Reach the boss encounter and defeat the boss.</li>
+  <li>Reach Level 5 to trigger the boss encounter and defeat the boss.</li>
   <li>Confirm that the victory screen appears after defeating the boss.</li>
 </ul>
 
@@ -442,7 +434,121 @@
 
 <hr>
 
-<h2>🌍 6. World Mode and World Unlock Problems</h2>
+<h2>⚡ 6. V1.4 ULTRA Special Modes &amp; Enemy AI Problems</h2>
+
+<h3>Q: Why did Rival Snake end early with a victory?</h3>
+
+<p>
+  This is intentional. In Rival Snake, you win either by reaching
+  <strong>50 points</strong> first or if the AI rival snake crashes into a wall,
+  itself or your snake's body. If the rival reaches 50 points first, the run ends
+  in game over.
+</p>
+
+<h3>Q: Why is almost the entire screen dark in Blackout Mode?</h3>
+
+<p>
+  That is the core mechanic of Blackout Mode. Only an <strong>18-pixel circular
+  light radius</strong> around your snake's head (plus the top 10-pixel HUD bar)
+  remains visible while you play.
+</p>
+
+<h3>Q: How do the AI snakes behave in Enemy Wave Mode?</h3>
+
+<ul>
+  <li>There are <strong>10 waves</strong> scaling from 1 enemy (Waves 1–2) up to 3 simultaneous enemies (Waves 6–10).</li>
+  <li><strong>Scout:</strong> Targets food with slight randomness (green on TFT; yellow in Rival Snake).</li>
+  <li><strong>Hunter:</strong> Actively pursues your snake's head (red on TFT).</li>
+  <li><strong>Blocker:</strong> Aims ahead of your current trajectory to cut off routes (blue outlined segments on TFT).</li>
+  <li>AI snakes are eliminated immediately if their head hits a wall, your body or another enemy snake.</li>
+</ul>
+
+<h3>Q: Why did I lose in Infection Mode even though I didn't hit a wall?</h3>
+
+<p>
+  In Infection Mode, you must collect <strong>8 foods within 60 seconds</strong>.
+  Infection visibly spreads from your tail toward your head (marked in magenta on TFT).
+  If 60 seconds elapse before you eat 8 foods, the infection takes over and ends the run.
+</p>
+
+<h3>Q: Why does my Last Seconds timer stop increasing past 45 seconds?</h3>
+
+<p>
+  Last Seconds starts at <strong>30 seconds</strong> and awards
+  <strong>+2 seconds</strong> per food collected, intentionally capped at a
+  maximum of <strong>45 seconds</strong> to keep the pace intense.
+</p>
+
+<h3>Q: Why is my snake shrinking in Starvation Mode?</h3>
+
+<p>
+  In Starvation Mode, you start at <strong>6 segments</strong> and must eat
+  before the <strong>H</strong> hunger timer on the HUD reaches zero. Every
+  <strong>4 seconds</strong> without eating removes 1 tail segment—eating resets
+  the timer. Losing your last segment causes a game over.
+</p>
+
+<h3>Q: Do Infection, Last Seconds or Starvation timers keep running when paused?</h3>
+
+<p>
+  No. The shared special-mode clock refreshes cleanly while paused, so you never
+  lose time in the pause menu.
+</p>
+
+<hr>
+
+<h2>📶 7. Wi-Fi Local Account Leaderboard Problems</h2>
+
+<h3>Q: I cannot see the <code>JDAKE-ARCADE</code> Wi-Fi network on my phone or laptop.</h3>
+
+<ul>
+  <li>Wi-Fi stays turned off during normal gameplay to save power and memory.</li>
+  <li>Open <strong>Settings (Page 7/8) → WiFi Leaderboard</strong> on your ESP32.</li>
+  <li>Confirm that the screen displays <code>WIFI: JDAKE-ARCADE</code> and <code>http://192.168.4.1</code>.</li>
+  <li>Wait a few seconds and refresh your device's Wi-Fi list.</li>
+  <li>Make sure you are using an ESP32 board (the legacy Arduino Mega 2560 does not have built-in Wi-Fi).</li>
+</ul>
+
+<h3>Q: My phone says "No Internet Connection" when connecting to <code>JDAKE-ARCADE</code>.</h3>
+
+<p>
+  This is completely normal. The ESP32 hosts an <strong>offline SoftAP</strong>
+  (local hotspot) with no internet connection required.
+</p>
+
+<ul>
+  <li>When your phone prompts <em>"Connected without internet"</em> or <em>"Switch to mobile data?"</em>, choose <strong>Stay connected / Keep Wi-Fi connection</strong>.</li>
+  <li>If the webpage still does not load, temporarily turn off mobile data while viewing the leaderboard.</li>
+</ul>
+
+<h3>Q: The browser cannot open <code>192.168.4.1</code>.</h3>
+
+<ul>
+  <li>Verify your device is currently connected to <code>JDAKE-ARCADE</code> (and hasn't auto-switched back to home/campus Wi-Fi).</li>
+  <li>Type the full address with HTTP—not HTTPS: <code>http://192.168.4.1</code>.</li>
+  <li>Check the exact IP printed on the ESP32's Wi-Fi Leaderboard screen.</li>
+  <li>Ensure the ESP32 is still on the Wi-Fi Leaderboard screen (pressing the joystick button stops the server).</li>
+</ul>
+
+<h3>Q: Why are my friend's scores or another account missing from the leaderboard?</h3>
+
+<ul>
+  <li>The Wi-Fi Leaderboard displays the up to <strong>6 local accounts</strong> saved on that specific ESP32 board.</li>
+  <li>If an account was just updated, refresh the webpage in your browser after returning to the Wi-Fi Leaderboard screen.</li>
+  <li>If no accounts have been created yet, the page displays <em>"No local accounts found."</em></li>
+</ul>
+
+<h3>Q: How do I turn the Wi-Fi hotspot off?</h3>
+
+<p>
+  Press the joystick button while on the Wi-Fi Leaderboard screen. JDAKE stops
+  the HTTP server, disconnects the SoftAP and sets <code>WiFi.mode(WIFI_OFF)</code>
+  before returning to Settings.
+</p>
+
+<hr>
+
+<h2>🌍 8. World Mode and World Unlock Problems</h2>
 
 <h3>Q: Why is Desert locked?</h3>
 
@@ -496,7 +602,7 @@
   <li>If the world remains locked, report the issue with the affected world and account details.</li>
 </ul>
 
-<h3>Q: How many worlds does JDAKE V1.3 SZN-2 have?</h3>
+<h3>Q: How many worlds does JDAKE V1.4 ULTRA have?</h3>
 
 <p>JDAKE contains five worlds:</p>
 
@@ -515,7 +621,7 @@
 
 <hr>
 
-<h2>🌊 7. Abyssal Depths and Leviathan Problems</h2>
+<h2>🌊 9. Abyssal Depths and Leviathan Problems</h2>
 
 <h3>Q: Why is World 5 not appearing?</h3>
 
@@ -523,7 +629,7 @@
   <li>Check whether all four original worlds have been completed.</li>
   <li>Check the World Completion counter.</li>
   <li>Make sure the active account has saved all four completion flags.</li>
-  <li>Check that the correct five-world sketch has been uploaded.</li>
+  <li>Check that the latest V1.4 ULTRA sketch has been uploaded.</li>
   <li>Restart the game and check World Mode again.</li>
 </ul>
 
@@ -538,13 +644,13 @@
 <h3>Q: Abyssal Leviathan is appearing with only 8 HP. Is that correct?</h3>
 
 <p>
-  No. In the V1.3 five-world implementation, Abyssal Leviathan
-  should have 20 HP in both World Mode and Boss Rush.
+  No. In V1.4 ULTRA, Abyssal Leviathan should have 20 HP in both
+  World Mode and Boss Rush.
 </p>
 
 <ul>
   <li>Check that World 5 is selected correctly.</li>
-  <li>Check that the correct V1.3 sketch is uploaded.</li>
+  <li>Check that the correct V1.4 ULTRA sketch is uploaded.</li>
   <li>Verify that the fifth Boss Rush stage uses the Abyssal boss configuration.</li>
   <li>Report the issue if its health remains incorrect.</li>
 </ul>
@@ -561,7 +667,7 @@
 
 <hr>
 
-<h2>⚔️ 8. Boss Rush Problems</h2>
+<h2>⚔️ 10. Boss Rush &amp; Adaptive Boss AI Problems</h2>
 
 <h3>Q: Why is Boss Rush locked?</h3>
 
@@ -575,11 +681,10 @@
   Their boss encounters must be completed and their progression saved.
 </p>
 
-<h3>Q: How many stages should Boss Rush have?</h3>
+<h3>Q: How many stages does Boss Rush have?</h3>
 
 <p>
-  The corrected JDAKE V1.3 SZN-2 Boss Rush implementation
-  contains <strong>five stages</strong>.
+  JDAKE V1.4 ULTRA Boss Rush contains <strong>five stages</strong>.
 </p>
 
 <table>
@@ -598,22 +703,16 @@
 <h3>Q: My Boss Rush only shows four stages. Where is the fifth boss?</h3>
 
 <p>
-  Check which sketch you uploaded.
+  Make sure you uploaded the latest V1.4 ULTRA sketch for your display edition:
 </p>
 
-<p>
-  The earlier <code>ALL_FEATURES</code> baseline sketches have
-  a four-stage Boss Rush configuration. The corrected
-  <code>FIVE_STAGE_BOSS_RUSH</code> sketches contain the fifth stage.
-</p>
+<p><strong>OLED Edition:</strong></p>
 
-<p><strong>Corrected OLED Edition:</strong></p>
+<pre><code>JDAKE_V1.4_ULTRA_ESP32_OLED_Edition.ino</code></pre>
 
-<pre><code>JDAKE_V1.3_SZN2_ESP32_OLED_FIVE_STAGE_BOSS_RUSH.ino</code></pre>
+<p><strong>TFT Edition:</strong></p>
 
-<p><strong>Corrected TFT Edition:</strong></p>
-
-<pre><code>JDAKE_V1.3_SZN2_ESP32_TFT_FIVE_STAGE_BOSS_RUSH.ino</code></pre>
+<pre><code>JDAKE_V1.4_ULTRA_ESP32_TFT_Edition.ino</code></pre>
 
 <p>
   To verify the configuration, check that the sketch contains:
@@ -622,8 +721,25 @@
 <pre><code>const byte BOSS_RUSH_STAGE_COUNT = 5;</code></pre>
 
 <p>
-  Also verify that the boss array contains five entries,
-  ending with <code>LEVIATHAN</code>.
+  Also verify that <code>bossRushBossNames</code> contains five entries,
+  ending with <code>"ABYSSAL"</code>.
+</p>
+
+<h3>Q: Why does the boss seem to predict my movements in V1.4 ULTRA?</h3>
+
+<p>
+  That is the new <strong>Adaptive Boss AI</strong>. Bosses record your
+  recent 8 movement steps and counter predictable patterns:
+</p>
+
+<ul>
+  <li>Moving in the same direction for 4+ steps invites a <strong>predicted targeted burst</strong> ahead of your snake.</li>
+  <li>Heavily favouring horizontal movement invites a <strong>vertical beam</strong> aligned with your X coordinate.</li>
+  <li>Heavily favouring vertical movement invites a <strong>horizontal beam</strong> aligned with your Y coordinate.</li>
+</ul>
+
+<p>
+  Vary your turns and watch the warning indicators before each attack activates.
 </p>
 
 <h3>Q: Why does Boss Rush start with the Jungle Boss?</h3>
@@ -659,31 +775,12 @@
   <li>Boss Rush attempt progress is intentionally not stored as a suspended run.</li>
 </ul>
 
-<h3>Q: Why does the final Boss Rush stage have more HP?</h3>
+<h3>Q: Why are boss attacks becoming faster as the fight continues?</h3>
 
 <p>
-  The final encounter is Abyssal Leviathan. It has 20 HP,
-  while the original four Boss Rush bosses each have 8 HP.
-</p>
-
-<h3>Q: Why are boss attacks becoming more aggressive?</h3>
-
-<p>
-  Boss attack intensity increases as the boss loses health.
-  Attack phases are selected according to the remaining boss health.
-</p>
-
-<p>Attack variants include:</p>
-
-<ul>
-  <li>Horizontal beam attacks.</li>
-  <li>Vertical beam attacks.</li>
-  <li>Targeted-area attacks.</li>
-</ul>
-
-<p>
-  Warning indicators appear before attack impact. Watch the
-  danger area and move away before the attack reaches the snake.
+  Boss attack intensity escalates in phases as the boss loses health
+  (dropping below two-thirds and one-third HP). Warning windows shorten and
+  cooldowns become quicker.
 </p>
 
 <h3>Q: I defeated all five Boss Rush bosses, but I did not receive the reward.</h3>
@@ -699,7 +796,7 @@
 
 <hr>
 
-<h2>🏆 9. Champion Tournament Ranked Problems</h2>
+<h2>🏆 11. Champion Tournament Ranked Problems</h2>
 
 <h3>Q: Why do only 1-point apples appear in Ranked?</h3>
 
@@ -732,7 +829,7 @@
 <ul>
   <li>The JRP Shield is available below Gold I.</li>
   <li>Only one charge can be stored at a time.</li>
-  <li>After a charge is used, it recharges after two hours of powered-on time.</li>
+  <li>After a charge is used, it recharges after 2 hours of powered-on time.</li>
   <li>The JRP Shield protects against one failed-round JRP deduction.</li>
   <li>It does not protect against Elo Decay.</li>
 </ul>
@@ -741,19 +838,28 @@
 
 <ul>
   <li>Elo Decay applies at Gold I and above.</li>
-  <li>After every two hours of Ranked inactivity, 100 JRP is deducted.</li>
-  <li>A warning appears 15 minutes before the next deduction.</li>
+  <li>In V1.4 ULTRA, after every <strong>2 hours (120 minutes)</strong> of powered-on Ranked inactivity, <strong>100 JRP</strong> is deducted.</li>
+  <li>A warning appears <strong>15 minutes</strong> before the next deduction.</li>
   <li>Playing a Ranked round resets the inactivity timer.</li>
-  <li>The timer counts powered-on time. Time while the board is switched off is not counted.</li>
+  <li>The timer counts powered-on time (designed for non-RTC ESP32 hardware); time while the board is switched off is not counted.</li>
   <li>JRP cannot fall below zero.</li>
 </ul>
+
+<h3>Q: Will upgrading from an older 24-hour decay build cause an instant JRP loss on boot?</h3>
+
+<p>
+  No. V1.4 ULTRA includes a safe EEPROM migration check in
+  <code>loadRankedProtection()</code>: if a previously saved idle timer exceeds
+  the new 2-hour interval on startup, it safely resets to <code>0</code>
+  instead of immediately deducting 100 JRP.
+</p>
 
 <h3>Q: My rank icon or rank-up animation did not appear.</h3>
 
 <ul>
   <li>Check that your JRP reached the next rank requirement.</li>
   <li>Check the Ranked Results screen.</li>
-  <li>Check the Ranked Statistics display.</li>
+  <li>Check the Ranked Statistics display (Settings → Statistics, Page 3/3).</li>
   <li>ARCHNEMESIS has its own special promotion animation.</li>
   <li>For TFT, check that the rank icon and colour rendering are displaying correctly.</li>
   <li>If the issue continues, report your rank, JRP total and the visible behaviour.</li>
@@ -762,7 +868,7 @@
 <h3>Q: Where can I see my Ranked records?</h3>
 
 <p>
-  Open the Ranked Record Book through Settings.
+  Open the Ranked Record Book through Settings (Page 6/8).
   It records Season peak JRP, total wins, best win streak,
   current win streak and Ranked failures.
 </p>
@@ -773,20 +879,19 @@
   <li>Check that you are using the correct account.</li>
   <li>Make sure the ESP32 EEPROM system initialized successfully.</li>
   <li>Check the Ranked record magic value and checksum validation.</li>
-  <li>Verify the latest Ranked Record Book implementation has been uploaded.</li>
+  <li>Verify the latest V1.4 ULTRA sketch has been uploaded.</li>
 </ul>
 
 <hr>
 
-<h2>📅 10. Season 2 and Player Titles Problems</h2>
+<h2>📅 12. Season 2 and Player Titles Problems</h2>
 
 <h3>Q: Why did my rank reset to Bronze I?</h3>
 
 <p>
   Season 2 introduces a new Ranked progression cycle.
   Eligible accounts are reset to Bronze I at the beginning
-  of Season 2. The migration is intended to happen only once
-  per account.
+  of Season 2. The migration happens only once per account.
 </p>
 
 <h3>Q: Why did I not receive the Season 1 legacy title?</h3>
@@ -802,15 +907,15 @@
 
 <p>
   This is intentional. Unlocking a Player Title does not automatically
-  replace the currently equipped title. Open Account Settings and
-  manually equip the available title.
+  replace the currently equipped title. Open Account Settings (Page 3/3)
+  and manually equip the available title.
 </p>
 
 <h3>Q: Why is SZN-2 ARCHNEMESIS not available?</h3>
 
 <p>
   The SZN-2 ARCHNEMESIS title is reserved for a future version,
-  V1.6 SZN-3. It is not an available V1.3 SZN-2 title.
+  V1.6 SZN-3. It is not yet unlockable.
 </p>
 
 <h3>Q: Why does my Season 2 peak rank not match my current rank?</h3>
@@ -823,7 +928,7 @@
 
 <hr>
 
-<h2>👤 11. Account System Problems</h2>
+<h2>👤 13. Account System Problems</h2>
 
 <h3>Q: I cannot create another account.</h3>
 
@@ -846,25 +951,26 @@
 <h3>Q: Can I change my account display name?</h3>
 
 <p>
-  Yes. Open Account Settings and use the display-name management option.
+  Yes. Open Account Settings and use the Display Name option.
 </p>
 
 <h3>Q: Can I change my account password?</h3>
 
 <p>
-  Yes. Open Account Settings and use the password management option.
+  Yes. Open Account Settings and use the Change Password option.
 </p>
 
 <h3>Q: Are my accounts online?</h3>
 
 <p>
   No. JDAKE uses local accounts stored on the ESP32.
-  They do not provide online authentication or automatic cloud backup.
+  Even when viewing the offline Wi-Fi Leaderboard, all account data is read
+  locally from the ESP32's EEPROM with no cloud sync or internet login.
 </p>
 
 <hr>
 
-<h2>⭐ 12. Player XP and Level Problems</h2>
+<h2>⭐ 14. Player XP and Level Problems</h2>
 
 <h3>Q: Why am I not earning Player XP?</h3>
 
@@ -896,7 +1002,7 @@
 
 <hr>
 
-<h2>🧑 13. Player Showcase Problems</h2>
+<h2>🧑 15. Player Showcase Problems</h2>
 
 <h3>Q: What is the Player Showcase?</h3>
 
@@ -925,7 +1031,7 @@
 
 <hr>
 
-<h2>💾 14. Save &amp; Resume Problems</h2>
+<h2>💾 16. Save &amp; Resume Problems</h2>
 
 <h3>Q: Why is CONTINUE RUN not appearing?</h3>
 
@@ -936,6 +1042,7 @@
   <li>Ranked runs cannot be saved.</li>
   <li>World Mode runs cannot be saved.</li>
   <li>Boss Rush runs cannot be saved.</li>
+  <li>V1.4 special mode runs (Rival Snake, Blackout, Enemy Wave, Infection, Last Seconds and Starvation) cannot be saved.</li>
   <li>Check whether a valid suspended-run record exists.</li>
   <li>Check that EEPROM initialization was successful.</li>
 </ul>
@@ -984,12 +1091,13 @@
 
 <hr>
 
-<h2>📊 15. Run Recap Problems</h2>
+<h2>📊 17. Run Recap Problems</h2>
 
 <h3>Q: What is Run Recap?</h3>
 
 <p>
-  Run Recap stores information about the player's latest recorded run.
+  Run Recap stores information about the player's latest recorded run
+  across all 11 game modes.
 </p>
 
 <p>It includes:</p>
@@ -1040,11 +1148,11 @@
 
 <hr>
 
-<h2>🧪 16. Hardware Diagnostics Problems</h2>
+<h2>🧪 18. Hardware Diagnostics Problems</h2>
 
 <p>
-  V1.3 SZN-2 includes a dedicated Hardware Diagnostics menu.
-  It provides four diagnostic tests.
+  JDAKE includes a dedicated Hardware Diagnostics menu (Settings, Page 6/8)
+  with four diagnostic tests.
 </p>
 
 <h3>1. Joystick Test</h3>
@@ -1104,8 +1212,8 @@
 <h3>3. Storage Check</h3>
 
 <p>
-  The Storage Check verifies EEPROM initialization status
-  and performs a read-access check.
+  The Storage Check verifies EEPROM initialization status, displays
+  <code>SIZE: 3072 BYTES</code> and performs a read-access check.
 </p>
 
 <p>
@@ -1131,16 +1239,8 @@
 </p>
 
 <p>
-  Check the relevant save functions and EEPROM commit operations.
-</p>
-
-<h4>Q: Why does Storage Check say 2048 BYTES?</h4>
-
-<p>
-  The current diagnostic display contains an outdated size label.
-  The actual V1.3 sketch initializes EEPROM-compatible storage
-  with <strong>3072 bytes</strong>. The displayed 2048-byte
-  label should be corrected in a later firmware revision.
+  Check the relevant save functions and make sure the board stays powered for
+  at least 1 second after changes so the debounced EEPROM commit completes.
 </p>
 
 <h3>4. Memory Status</h3>
@@ -1162,13 +1262,12 @@
   <li>Inspect display rendering buffers.</li>
   <li>Avoid unnecessary memory allocation.</li>
   <li>Check for memory fragmentation.</li>
-  <li>Review repeated string and graphics allocations.</li>
-  <li>Use efficient drawing operations.</li>
+  <li>Make sure the Wi-Fi Leaderboard is stopped when not in use.</li>
 </ul>
 
 <hr>
 
-<h2>🚀 17. Custom Startup Screen Problems</h2>
+<h2>🚀 19. Custom Startup Screen Problems</h2>
 
 <h3>Q: Why can I only select JDAKE Classic?</h3>
 
@@ -1204,15 +1303,14 @@
 
 <ul>
   <li>Check that the selected startup screen is unlocked.</li>
-  <li>Use Save and Exit after selecting the screen.</li>
+  <li>Confirm selection and wait a moment for the debounced EEPROM commit to save.</li>
   <li>Check the account-specific startup preferences.</li>
-  <li>Check EEPROM initialization and commit operations.</li>
   <li>Verify the startup-screen record checksum.</li>
 </ul>
 
 <hr>
 
-<h2>📅 18. Daily Challenge Problems</h2>
+<h2>📅 20. Daily Challenge Problems</h2>
 
 <h3>Q: My daily tasks are not progressing.</h3>
 
@@ -1254,49 +1352,41 @@
 
 <hr>
 
-<h2>🎨 19. Display Customization Problems</h2>
+<h2>🎨 21. Display Customization Problems</h2>
 
-<h3>Q: Which themes are available in the OLED Edition?</h3>
+<h3>Q: Which themes are available in the OLED and TFT Editions?</h3>
 
-<p>The OLED Edition includes:</p>
+<p>Both editions include four selectable themes:</p>
 
 <ul>
-  <li>Classic.</li>
-  <li>Neon.</li>
-  <li>Minimal.</li>
-  <li>Retro.</li>
+  <li><strong>Classic:</strong> Standard OLED layout / Cyan accent palette on TFT.</li>
+  <li><strong>Neon:</strong> Double-framed arcade layout / Magenta accent palette on TFT.</li>
+  <li><strong>Minimal:</strong> Clean borderless layout / Silver accent palette on TFT.</li>
+  <li><strong>Retro:</strong> Pixel-corner layout / Amber accent palette on TFT.</li>
 </ul>
 
-<h3>Q: How do I keep my OLED theme changes?</h3>
+<h3>Q: How do I keep my OLED or TFT theme changes?</h3>
 
 <ul>
-  <li>Open OLED Theme settings and select a theme.</li>
-  <li>Use the preview to check the appearance.</li>
-  <li>Adjust contrast if needed.</li>
-  <li>Select Save and Exit to keep the changes.</li>
-  <li>Select Cancel to leave without applying unsaved changes.</li>
-  <li>Use Restore Default to return to default settings.</li>
+  <li>Open <strong>Settings (Page 4/8) → OLED Theme / TFT Theme</strong> and select a theme.</li>
+  <li>Use the live preview to check the appearance.</li>
+  <li>Adjust contrast (OLED) or colour level (TFT) on Page 2/2 if needed.</li>
+  <li>Select <strong>SAVE &amp; EXIT</strong> to keep the changes.</li>
+  <li>Select <strong>CANCEL</strong> to leave without applying unsaved changes.</li>
+  <li>Use <strong>RESTORE DEFAULT</strong> to return to default settings.</li>
 </ul>
 
 <h3>Q: Why does my OLED theme not show colours?</h3>
 
 <p>
-  The SSD1306 used by JDAKE is a monochrome display.
+  The SSD1306 used by the OLED Edition is a monochrome display.
   Theme customization changes interface styling and contrast;
   it does not add colour capability to the hardware.
 </p>
 
-<h3>Q: Does the TFT Edition use the same OLED themes?</h3>
-
-<p>
-  No. The TFT Edition uses a separate colour-rendering system
-  designed for the ST7789 display. Its configuration and rendering
-  are maintained independently from the OLED Edition.
-</p>
-
 <hr>
 
-<h2>💻 20. Arduino IDE, Compilation and Upload Problems</h2>
+<h2>💻 22. Arduino IDE, Compilation and Upload Problems</h2>
 
 <h3>Q: My sketch does not compile.</h3>
 
@@ -1304,9 +1394,9 @@
   <li>Read the first error message shown in Arduino IDE and check the indicated line.</li>
   <li>Check for missing semicolons, braces and parentheses.</li>
   <li>Make sure the required libraries for the selected edition are installed.</li>
-  <li>Check that the correct board is selected.</li>
+  <li>Check that <strong>ESP32 Dev Module</strong> is selected (compiling V1.4 ULTRA for an Arduino AVR board will fail on <code>WiFi.h</code> and <code>WebServer.h</code>).</li>
+  <li>If you see a <code>WiFi.h</code> library conflict in Arduino IDE, remove any separate legacy Arduino WiFi library installed in your sketchbook libraries folder so the ESP32 core's built-in <code>WiFi.h</code> is used.</li>
   <li>Make sure the sketch is complete and has not been accidentally truncated while copying.</li>
-  <li>Check whether the compiler error is related to memory, libraries or a syntax problem.</li>
 </ul>
 
 <h3>Q: Which libraries are required?</h3>
@@ -1316,6 +1406,8 @@
 <ul>
   <li>Wire</li>
   <li>EEPROM (ESP32 Arduino core)</li>
+  <li>WiFi (ESP32 Arduino core)</li>
+  <li>WebServer (ESP32 Arduino core)</li>
   <li>Adafruit GFX Library</li>
   <li>Adafruit SSD1306</li>
 </ul>
@@ -1325,6 +1417,8 @@
 <ul>
   <li>SPI</li>
   <li>EEPROM (ESP32 Arduino core)</li>
+  <li>WiFi (ESP32 Arduino core)</li>
+  <li>WebServer (ESP32 Arduino core)</li>
   <li>Adafruit GFX Library</li>
   <li>Adafruit ST7735 and ST7789 Library</li>
 </ul>
@@ -1341,8 +1435,8 @@
 
 <p>
   ESP32 compilation can take longer during the first build because
-  the board core and required libraries need to be compiled.
-  Subsequent builds may be faster when the Arduino build cache
+  the board core, Wi-Fi stack and required libraries need to be compiled.
+  Subsequent builds are much faster when the Arduino build cache
   is available.
 </p>
 
@@ -1351,17 +1445,13 @@
 <p>
   An error such as
   <code>.dram0.bss will not fit in region dram0_0_seg</code>
-  indicates that the sketch's statically allocated data exceeds
-  the available internal DRAM.
+  indicates that statically allocated data exceeds available internal DRAM.
 </p>
 
 <ul>
-  <li>Check global variable and static buffer sizes.</li>
-  <li>Inspect large display framebuffers and graphics arrays.</li>
-  <li>Avoid unnecessary large global buffers.</li>
-  <li>Consider smaller rendering buffers or row-by-row display updates.</li>
-  <li>Review memory usage after making changes.</li>
-  <li>Do not remove important game features without first identifying the actual memory problem.</li>
+  <li>The official V1.4 ULTRA TFT sketch avoids this by streaming scaled rows through a <strong>640-byte scanline buffer</strong> instead of allocating a full 108,800-byte physical framebuffer.</li>
+  <li>If you modified the sketch, inspect any newly added large global arrays or display buffers.</li>
+  <li>Avoid unnecessary large static buffers and re-check memory usage after changes.</li>
 </ul>
 
 <h3>Q: My ESP32 uploads quickly, but compilation takes longer. Is something wrong?</h3>
@@ -1384,7 +1474,7 @@
 
 <hr>
 
-<h2>📊 21. Statistics and Progression Problems</h2>
+<h2>📊 23. Statistics and Progression Problems</h2>
 
 <h3>Q: My lifetime statistics appear incorrect.</h3>
 
@@ -1423,12 +1513,12 @@
 
 <hr>
 
-<h2>❓ 22. Frequently Asked Questions</h2>
+<h2>❓ 24. Frequently Asked Questions</h2>
 
 <h3>Q: What board does the latest JDAKE version use?</h3>
 
 <p>
-  JDAKE V1.3 SZN-2 uses the ESP32 Dev Module for both
+  JDAKE V1.4 ULTRA uses the ESP32 Dev Module for both
   its OLED and TFT editions.
 </p>
 
@@ -1437,14 +1527,16 @@
 <p>
   The Arduino Mega 2560 is documented as legacy hardware
   for earlier releases. It is not the target board
-  for the V1.3 SZN-2 ESP32 editions.
+  for the V1.3+ / V1.4 ULTRA ESP32 editions.
 </p>
 
 <h3>Q: How many game modes are available?</h3>
 
 <p>
-  Five: Normal Game, World Mode, Endless, Champion Tournament
-  and Boss Rush.
+  <strong>Eleven:</strong> five core modes (Normal Game, World Mode, Endless,
+  Champion Tournament, Boss Rush) plus six V1.4 ULTRA special modes
+  (Rival Snake, Blackout Mode, Enemy Wave, Infection Mode, Last Seconds
+  and Starvation Mode).
 </p>
 
 <h3>Q: How many worlds are available?</h3>
@@ -1456,7 +1548,14 @@
 <h3>Q: How many Boss Rush stages are available?</h3>
 
 <p>
-  Five stages, ending with Abyssal Leviathan.
+  Five stages, ending with Abyssal Leviathan (with Adaptive Boss AI).
+</p>
+
+<h3>Q: Does the Wi-Fi Leaderboard require an internet connection or router?</h3>
+
+<p>
+  No. The ESP32 creates its own offline Wi-Fi hotspot (<code>JDAKE-ARCADE</code>)
+  and serves the leaderboard locally at <code>http://192.168.4.1</code>.
 </p>
 
 <h3>Q: Are OLED and TFT the same sketch?</h3>
@@ -1502,11 +1601,11 @@
   It does not use online matchmaking or multiplayer opponents.
 </p>
 
-<h3>Q: Can I save a Boss Rush attempt and continue later?</h3>
+<h3>Q: Can I save a Boss Rush or V1.4 special mode attempt and continue later?</h3>
 
 <p>
   No. Save &amp; Resume is limited to eligible Normal and Endless
-  runs. Boss Rush must be completed in one attempt.
+  runs. Boss Rush and V1.4 special modes must be completed in one attempt.
 </p>
 
 <h3>Q: Can my OLED progress be used on the TFT Edition?</h3>
@@ -1523,7 +1622,7 @@
 
 <hr>
 
-<h2>🔍 23. Still Having Problems?</h2>
+<h2>🔍 25. Still Having Problems?</h2>
 
 <p>
   If none of these solutions work, check your wiring,
@@ -1542,6 +1641,8 @@
   <li>Arduino IDE compiler or upload error messages.</li>
   <li>Unexpected display text, graphics or behaviour.</li>
   <li>Steps required to reproduce the issue.</li>
+  <li>For V1.4 special mode issues, include the mode name, wave/timer state and active difficulty.</li>
+  <li>For Wi-Fi Leaderboard issues, include the phone/browser used and whether <code>JDAKE-ARCADE</code> appeared.</li>
   <li>For Ranked issues, include rank, JRP and current round.</li>
   <li>For Boss Rush issues, include stage, boss and remaining lives.</li>
   <li>For World Mode issues, include the world and its completion status.</li>
@@ -1561,7 +1662,7 @@
 
 <hr>
 
-<h2>📦 24. V1.3 SZN-2 Troubleshooting Coverage</h2>
+<h2>📦 26. V1.4 ULTRA Troubleshooting Coverage</h2>
 
 <p>This guide covers the following development systems:</p>
 
@@ -1569,11 +1670,12 @@
   <li>ESP32 OLED Edition.</li>
   <li>ESP32 TFT Edition.</li>
   <li>Legacy Arduino Mega 2560 Edition.</li>
-  <li>Five-world progression.</li>
+  <li>All 11 game modes (including Rival Snake, Blackout, Enemy Wave, Infection, Last Seconds and Starvation).</li>
+  <li>Enemy AI and Adaptive Boss AI.</li>
+  <li>On-demand Wi-Fi Local Account Leaderboard (<code>JDAKE-ARCADE</code>).</li>
+  <li>Five-world progression and Abyssal Leviathan.</li>
   <li>Five-stage Boss Rush.</li>
-  <li>Abyssal Leviathan.</li>
-  <li>Champion Tournament Season 2.</li>
-  <li>Ranked Record Book.</li>
+  <li>Champion Tournament Season 2, 2-hour JRP Decay and Ranked Record Book.</li>
   <li>Player Accounts and Player Titles.</li>
   <li>Player XP and Player Showcase.</li>
   <li>Save &amp; Resume and Run Recap.</li>
@@ -1586,7 +1688,7 @@
 <h2>❤️ JDAKE Support</h2>
 
 <p>
-  Thank you for playing <strong>JDAKE Snake Game V1.3 SZN-2!</strong>
+  Thank you for playing <strong>JDAKE Snake Game V1.4 ULTRA!</strong>
   We hope this guide helps you troubleshoot problems and get
   back to playing.
 </p>
@@ -1602,5 +1704,5 @@
 
 <p>
   <strong>One game. Two display editions. Five worlds.
-  Five boss stages. Endless challenges. 🐍</strong>
+  Eleven modes. Endless challenges. 🐍</strong>
 </p>
