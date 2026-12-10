@@ -1,17 +1,17 @@
-
 <h1>🧪 JDAKE Snake Game – Behind the Game</h1>
 
 <p>
   Ever wondered how JDAKE Snake Game works behind the scenes?
   This page explores the hardware, software architecture,
-  gameplay systems, Ranked progression, Boss Rush, account storage,
+  gameplay systems, Enemy AI, Adaptive Boss AI, Wi-Fi Leaderboard,
+  Ranked progression, Boss Rush, account storage,
   seasonal progression, world systems and display technologies
-  powering <strong>JDAKE V1.3 SZN-2</strong>.
+  powering <strong>JDAKE V1.4 ULTRA</strong>.
 </p>
 
 <p>
-  <strong>Current Version: V1.3 SZN-2</strong><br>
-  <strong>Version Date: December 6, 2026</strong>
+  <strong>Current Version: V1.4 ULTRA</strong><br>
+  <strong>Version Date: December 10, 2026</strong>
 </p>
 
 <hr>
@@ -31,9 +31,9 @@
 
 <p>
   JDAKE combines classic Snake gameplay with four difficulty levels,
-  five game modes, five themed worlds, boss battles, power-ups,
-  player accounts, Ranked progression, cosmetic rewards and
-  local save systems.
+  eleven game modes, five themed worlds, Adaptive Boss AI battles,
+  power-ups, an on-demand offline Wi-Fi leaderboard, player accounts,
+  Ranked progression, cosmetic rewards and local save systems.
 </p>
 
 <h3>Current Development Platforms</h3>
@@ -65,18 +65,20 @@
   <li>Joystick input processing.</li>
   <li>Snake movement and collision detection.</li>
   <li>Game state management.</li>
-  <li>World and boss systems.</li>
+  <li>World, Enemy AI and Adaptive Boss AI systems.</li>
   <li>Ranked progression and player accounts.</li>
-  <li>Non-volatile save operations.</li>
+  <li>Non-volatile save operations with debounced flash commits.</li>
   <li>OLED or TFT display communication.</li>
+  <li>On-demand Wi-Fi SoftAP and local HTTP web server hosting.</li>
   <li>Player XP and progression calculations.</li>
   <li>Startup animations and user interfaces.</li>
 </ul>
 
 <p>
-  The ESP32 provides greater processing and memory capacity than
-  the legacy Arduino Mega 2560, making it suitable for JDAKE's
-  expanded gameplay and colour graphics.
+  The ESP32 provides greater processing power, memory capacity and
+  built-in Wi-Fi hardware compared with the legacy Arduino Mega 2560,
+  making it suitable for JDAKE's expanded gameplay, colour graphics
+  and local web leaderboard.
 </p>
 
 <h3>Legacy Arduino Mega 2560</h3>
@@ -93,7 +95,7 @@
 
 <p>
   The Mega 2560 remains documented for users of older JDAKE versions.
-  It is not the target board for the V1.3 SZN-2 ESP32 editions.
+  It is not the target board for the V1.3+ / V1.4 ULTRA ESP32 editions.
 </p>
 
 <hr>
@@ -101,7 +103,7 @@
 <h2>🖥️ 3. Display Architecture</h2>
 
 <p>
-  JDAKE V1.3 SZN-2 supports two separate display technologies.
+  JDAKE V1.4 ULTRA supports two separate display technologies.
   Each edition uses its own display communication and rendering system.
 </p>
 
@@ -138,14 +140,17 @@
   <li>Data/Command: ESP32 GPIO 14</li>
   <li>Chip Select: ESP32 GPIO 13</li>
   <li>Backlight: 3.3V</li>
-  <li>Graphics: Full-colour rendering</li>
+  <li>Graphics: Full-colour RGB565 rendering</li>
   <li>Libraries: Adafruit ST7735/ST7789 and Adafruit GFX</li>
 </ul>
 
 <p>
-  The TFT Edition introduces colour-coded gameplay elements,
-  five distinct world environments, coloured power-up indicators
-  and additional visual effects.
+  Game logic draws into a 128 × 64 logical RGB565 canvas (<code>JDAKETFTCanvas</code>)
+  that is scaled up to 320 × 170 and streamed row-by-row through a
+  <strong>640-byte scanline buffer</strong>. This avoids allocating a full
+  108,800-byte physical framebuffer in ESP32 DRAM while preserving colour-coded
+  gameplay elements, five world environments, coloured power-up indicators,
+  enemy AI colour coding and infection visuals.
 </p>
 
 <p>
@@ -157,7 +162,7 @@
 
 <ul>
   <li><strong>OLED Edition:</strong> SSD1306 driver and OLED rendering functions.</li>
-  <li><strong>TFT Edition:</strong> ST7789 driver and TFT rendering functions.</li>
+  <li><strong>TFT Edition:</strong> ST7789 driver and <code>JDAKETFTCanvas</code> RGB565 renderer.</li>
 </ul>
 
 <p>
@@ -200,7 +205,7 @@
 
 <p>
   The resulting reading range is 0–4095, allowing the joystick
-  input system to use calibrated thresholds for directional movement.
+  input system to use calibrated thresholds (1400 / 2600) for directional movement.
 </p>
 
 <p>Configuration used in the sketch:</p>
@@ -233,14 +238,16 @@
 
 <p>
   JDAKE is written in Arduino C++ and uses libraries to handle
-  hardware communication, display rendering and persistent storage.
+  hardware communication, display rendering, local web hosting
+  and persistent storage.
 </p>
 
 <h3>Common Software Components</h3>
 
 <ul>
   <li><strong>Arduino Core:</strong> GPIO, analog input, timing and program execution.</li>
-  <li><strong>EEPROM:</strong> Non-volatile save-data compatibility.</li>
+  <li><strong>EEPROM (ESP32 Arduino Core):</strong> Non-volatile save-data emulation.</li>
+  <li><strong>WiFi &amp; WebServer (ESP32 Arduino Core):</strong> On-demand SoftAP hotspot and local HTML leaderboard server.</li>
   <li><strong>Adafruit GFX:</strong> Text, shapes and graphics drawing functions.</li>
 </ul>
 
@@ -260,7 +267,7 @@
 <ul>
   <li><strong>SPI:</strong> Communication with the ST7789 display.</li>
   <li><strong>Adafruit ST7789:</strong> TFT display control.</li>
-  <li><strong>Adafruit GFX:</strong> Colour graphics and text rendering.</li>
+  <li><strong>JDAKETFTCanvas (Adafruit GFX subclass):</strong> Logical RGB565 canvas and scanline streaming renderer.</li>
 </ul>
 
 <p>
@@ -281,11 +288,14 @@
   <li>Food generation and scoring</li>
   <li>Power-up generation and effects</li>
   <li>Combo and difficulty management</li>
-  <li>World and boss management</li>
+  <li>World and Adaptive Boss AI management</li>
+  <li>Enemy snake AI and wave management</li>
+  <li>Special mode timers and visual overlays (Blackout, Infection, Last Seconds, Starvation)</li>
   <li>Ranked progression</li>
   <li>Account and player progression</li>
+  <li>On-demand Wi-Fi Leaderboard web server</li>
   <li>Display rendering</li>
-  <li>EEPROM-compatible saving</li>
+  <li>Debounced EEPROM-compatible saving</li>
 </ul>
 
 <h3>Storage Architecture</h3>
@@ -298,7 +308,11 @@
 
 <p>
   The current sketches allocate <strong>3072 bytes</strong>
-  for the EEPROM-compatible storage area.
+  for the EEPROM-compatible storage area. Write wrappers
+  (<code>jdakeEepromUpdate</code> and <code>jdakeEepromPut</code>)
+  track real byte changes and debounce flash commits via
+  <code>jdakeCommitEepromIfDue()</code> after a 1-second quiet period
+  to reduce flash wear.
 </p>
 
 <p>
@@ -353,14 +367,14 @@
 
 <ul>
   <li><strong>START:</strong> Main menu and entry point.</li>
-  <li><strong>MODE_SELECT:</strong> Game mode selection.</li>
+  <li><strong>MODE_SELECT:</strong> Scrollable 11-mode selection screen.</li>
   <li><strong>SECRET_MENU:</strong> Secret menu and challenges.</li>
   <li><strong>PLAYING:</strong> Active Snake gameplay.</li>
   <li><strong>TUTORIAL:</strong> Gameplay instructions.</li>
   <li><strong>PAUSED:</strong> Suspended gameplay.</li>
   <li><strong>GAMEOVER:</strong> Game-over result screen.</li>
   <li><strong>VICTORY:</strong> Victory result screen.</li>
-  <li><strong>SETTINGS:</strong> Game and display settings.</li>
+  <li><strong>SETTINGS:</strong> 8-page game, account and display settings.</li>
   <li><strong>DIFFICULTY_MENU:</strong> Difficulty selection.</li>
   <li><strong>ACHIEVEMENTS_MENU:</strong> Achievement progress.</li>
   <li><strong>STATISTICS_MENU:</strong> Gameplay and Ranked statistics.</li>
@@ -370,8 +384,10 @@
   <li><strong>MEDALS_MENU:</strong> Medal collection.</li>
   <li><strong>RANKED_RECORD_BOOK:</strong> Seasonal competitive records.</li>
   <li><strong>HARDWARE_DIAGNOSTICS:</strong> Hardware testing menu.</li>
+  <li><strong>STARTUP_CUSTOMIZATION:</strong> Custom startup screen selector.</li>
   <li><strong>PLAYER_SHOWCASE:</strong> Player profile overview.</li>
   <li><strong>RUN_RECAP:</strong> Last run's recorded results.</li>
+  <li><strong>WIFI_LEADERBOARD:</strong> On-demand local Wi-Fi SoftAP leaderboard screen.</li>
 </ul>
 
 <p>
@@ -387,7 +403,8 @@
 <p>
   The snake moves around the game board according to joystick
   direction inputs. The movement system updates the head position
-  and manages the body segments as the snake grows.
+  and manages the body segments as the snake grows (or shrinks in
+  Starvation Mode).
 </p>
 
 <h3>Snake Data Structure</h3>
@@ -401,7 +418,8 @@
 
 <p>
   Collision detection checks the board boundaries, the snake's
-  own body, world obstacles, active boss attacks and Space meteor hazards.
+  own body, world obstacles, active boss attacks, Space meteor hazards
+  and AI enemy snake bodies.
 </p>
 
 <p>
@@ -422,12 +440,12 @@
 
 <table>
 <thead>
-<tr><th>Food Type</th><th>Visual</th><th>Points</th></tr>
+<tr><th>Food Type</th><th>Visual</th><th>TFT Colour</th><th>Points</th></tr>
 </thead>
 <tbody>
-<tr><td>Standard Apple</td><td>Small dot</td><td>1</td></tr>
-<tr><td>Mid Apple</td><td>Plus mark</td><td>5</td></tr>
-<tr><td>Premium Apple</td><td>Star</td><td>10</td></tr>
+<tr><td>Standard Apple</td><td>Small dot</td><td>Red</td><td>1</td></tr>
+<tr><td>Mid Apple</td><td>Plus mark</td><td>Orange</td><td>5</td></tr>
+<tr><td>Premium Apple</td><td>Star</td><td>Yellow</td><td>10</td></tr>
 </tbody>
 </table>
 
@@ -445,7 +463,8 @@
 
 <p>
   Food collection also contributes to Player XP, daily challenge
-  progress, lifetime food statistics and achievement requirements.
+  progress, lifetime food statistics, achievement requirements,
+  Last Seconds time bonuses and Starvation hunger resets.
 </p>
 
 <h3>Ranked Food Restrictions</h3>
@@ -546,13 +565,13 @@
 <p>
   World Mode is a progression-focused game mode where the player
   selects one of five themed worlds and works toward defeating
-  that world's boss.
+  that world's Adaptive Boss AI encounter.
 </p>
 
 <h3>World Count</h3>
 
 <p>
-  JDAKE V1.3 SZN-2 contains five worlds:
+  JDAKE V1.4 ULTRA contains five worlds:
 </p>
 
 <ol>
@@ -615,6 +634,7 @@
   <li>World bosses begin appearing when the World Mode run reaches Level 5.</li>
   <li>The original four world bosses have 8 HP each.</li>
   <li>The Abyssal Leviathan has 20 HP.</li>
+  <li>Bosses use V1.4 ULTRA's Adaptive Boss AI to counter player movement habits.</li>
   <li>Collecting food while a boss is active damages its remaining health.</li>
   <li>Defeating a World boss awards 20 Player XP.</li>
   <li>World completion is saved separately for each account.</li>
@@ -639,8 +659,7 @@
 <h2>🌊 13. World 5 – Abyssal Depths</h2>
 
 <p>
-  Abyssal Depths is the fifth world introduced in the expanded
-  V1.3 SZN-2 world system.
+  Abyssal Depths is the fifth world in the expanded world system.
 </p>
 
 <h3>Environmental Architecture</h3>
@@ -662,7 +681,7 @@
 
 <ul>
   <li>Boss health: 20 HP.</li>
-  <li>World-specific attack patterns.</li>
+  <li>Adaptive Boss AI attack patterns.</li>
   <li>Escalating attack phases.</li>
   <li>Distinct underwater-themed encounter.</li>
 </ul>
@@ -702,7 +721,98 @@
 
 <hr>
 
-<h2>🏆 15. Champion Tournament – Ranked System</h2>
+<h2>⚡ 15. V1.4 ULTRA Special Modes &amp; Enemy AI Architecture</h2>
+
+<p>
+  JDAKE V1.4 ULTRA introduces six dedicated special modes alongside
+  a lightweight enemy snake AI engine and a shared pause-safe
+  special-mode clock (<code>specialModeClockLastTickMs</code>).
+</p>
+
+<h3>Enemy Snake AI Engine (Rival Snake &amp; Enemy Wave)</h3>
+
+<ul>
+  <li>Supports up to <strong>3 simultaneous AI snakes</strong> (<code>MAX_ENEMY_SNAKES = 3</code>), each up to 14 segments long.</li>
+  <li><strong>Safe Spawning:</strong> Enemy spawn routines check arena bounds, world obstacles, player segments and other enemy segments before placing a new snake.</li>
+  <li><strong>Three AI Archetypes:</strong>
+    <ul>
+      <li><strong>Scout:</strong> Targets the active food with slight route randomness (green on TFT; yellow in Rival Snake).</li>
+      <li><strong>Hunter:</strong> Directly pursues the player's head position (red on TFT).</li>
+      <li><strong>Blocker:</strong> Targets two cells ahead of the player's trajectory to pressure routes without hard-locking movement (blue outlined segments on TFT).</li>
+    </ul>
+  </li>
+  <li><strong>Fair Pacing:</strong> AI movement intervals remain slower than the player's current interval (with slight speed scaling from Wave 7 onward), and enemies are eliminated immediately upon hitting walls, obstacles, the player's body or another enemy.</li>
+  <li><strong>Rival Snake Win/Loss Rules:</strong> One AI rival competes for food; first to <strong>50 points</strong> wins, or the player wins immediately if the rival crashes.</li>
+  <li><strong>Enemy Wave Progression:</strong> 10 waves scaling from 1 enemy (Waves 1–2) to 2 enemies (Waves 3–5) and 3 enemies (Waves 6–10) with increasingly aggressive archetypes.</li>
+</ul>
+
+<h3>Blackout Mode Architecture</h3>
+
+<ul>
+  <li>Renders the normal gameplay frame first, then applies a post-pass circular visibility mask (<code>drawBlackoutMask()</code>) centred on the snake's head with an <strong>18-pixel radius</strong>.</li>
+  <li>Pixels outside the visibility circle below the 10-pixel HUD strip are cleared in 2 × 2 blocks so the HUD remains readable while the arena stays dark.</li>
+</ul>
+
+<h3>Timed Survival Modes (Infection, Last Seconds &amp; Starvation)</h3>
+
+<p>
+  All three timed special modes advance via unsigned <code>millis()</code>
+  deltas only while <code>state == PLAYING</code>, ensuring timers pause
+  cleanly whenever the player enters the pause menu.
+</p>
+
+<table>
+<thead>
+<tr><th>Mode</th><th>Core Rule</th><th>Technical Parameters</th></tr>
+</thead>
+<tbody>
+<tr><td>Infection Mode</td><td>Eat 8 foods before infection reaches the head</td><td>60,000 ms spread duration; infected tail segments scale proportionally (highlighted in magenta on TFT)</td></tr>
+<tr><td>Last Seconds</td><td>Beat the countdown clock by collecting food</td><td>30,000 ms start, +2,000 ms per food, capped at 45,000 ms</td></tr>
+<tr><td>Starvation Mode</td><td>Eat before your snake shrinks to zero segments</td><td>Starts at 6 segments; loses 1 tail segment every 4,000 ms without eating</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2>🧠 16. Adaptive Boss AI Architecture</h2>
+
+<p>
+  In V1.4 ULTRA, both World Mode and Boss Rush bosses use an
+  <strong>Adaptive Boss AI</strong> system that observes the player's
+  recent steering habits instead of relying purely on fixed attack cycles.
+</p>
+
+<ul>
+  <li><strong>Movement Ring Buffer:</strong> <code>recordBossPlayerMovement()</code> logs each movement step into an 8-entry circular buffer (<code>bossDirectionHistory[8]</code>) and counts consecutive moves in the same direction (<code>bossSameDirectionRun</code>).</li>
+  <li><strong>Counter-Attack Selection:</strong> Once at least 4 moves are recorded, <code>chooseAdaptiveBossAttack()</code> evaluates player tendencies:
+    <ul>
+      <li>Holding a single direction for 4+ consecutive steps triggers a <strong>predicted targeted burst</strong> two cells ahead of the player.</li>
+      <li>A strong horizontal travel bias triggers a <strong>vertical beam</strong> aligned with the player's X coordinate.</li>
+      <li>A strong vertical travel bias triggers a <strong>horizontal beam</strong> aligned with the player's Y coordinate.</li>
+    </ul>
+  </li>
+  <li><strong>Escalating Phases:</strong> Warning windows and cooldowns continue to tighten as boss HP drops below two-thirds and one-third health.</li>
+</ul>
+
+<hr>
+
+<h2>📶 17. Wi-Fi Local Account Leaderboard Architecture</h2>
+
+<p>
+  JDAKE V1.4 ULTRA adds an on-demand offline web leaderboard powered
+  by the ESP32's built-in Wi-Fi radio and <code>WebServer</code> library.
+</p>
+
+<ul>
+  <li><strong>Zero-Internet SoftAP Mode:</strong> Opening <strong>Settings → WiFi Leaderboard</strong> switches Wi-Fi to <code>WIFI_AP</code>, starts an access point named <code>JDAKE-ARCADE</code> and launches an HTTP server on port 80 at <code>http://192.168.4.1</code>.</li>
+  <li><strong>Dynamic EEPROM Aggregation:</strong> On each HTTP request, <code>loadAllLeaderboardEntries()</code> scans all 6 local account slots directly from EEPROM—reading display names, Champion Tournament rank/round/JRP and all four difficulty high scores.</li>
+  <li><strong>Sorted HTML Tables:</strong> The ESP32 generates a mobile-friendly dark-themed HTML page sorting all local accounts by Champion Tournament JRP as well as Best Easy, Normal, Hard and Extreme scores.</li>
+  <li><strong>Clean Radio Shutdown:</strong> Pressing the joystick button calls <code>stopWifiLeaderboard()</code>, stopping the web server, disconnecting the SoftAP and setting <code>WiFi.mode(WIFI_OFF)</code> so normal gameplay runs with zero Wi-Fi overhead.</li>
+</ul>
+
+<hr>
+
+<h2>🏆 18. Champion Tournament – Ranked System</h2>
 
 <p>
   Champion Tournament is JDAKE's offline, single-player Ranked mode.
@@ -787,7 +897,7 @@
   <li>It can block one JRP deduction caused by a failed Tournament round.</li>
   <li>It is available below Gold I.</li>
   <li>Only one charge can be stored at a time.</li>
-  <li>A used charge recharges after 2 hours of powered-on time.</li>
+  <li>A used charge recharges after 2 hours (<code>7,200,000 ms</code>) of powered-on time.</li>
   <li>It does not protect against Elo Decay.</li>
 </ul>
 
@@ -795,20 +905,21 @@
 
 <ul>
   <li>Decay applies at Gold I and above.</li>
-  <li>After every 2 hours of Ranked inactivity, 100 JRP is deducted.</li>
-  <li>A warning appears 15 minutes before the next deduction.</li>
+  <li>After every 2 hours (<code>7,200,000 ms</code> / 120 minutes) of Ranked inactivity, 100 JRP is deducted.</li>
+  <li>A warning appears 15 minutes before the next deduction (at <code>6,300,000 ms</code>).</li>
   <li>Playing a Ranked round resets the inactivity timer.</li>
   <li>JRP cannot fall below zero.</li>
-  <li>Only powered-on time contributes to the inactivity timer.</li>
+  <li>Only powered-on time contributes to the inactivity timer (designed for non-RTC ESP32 hardware).</li>
+  <li><strong>Safe EEPROM Migration on Boot:</strong> If a saved idle value from an older 24-hour build exceeds the 2-hour interval on startup, <code>loadRankedProtection()</code> resets it to <code>0</code> rather than triggering an immediate decay penalty.</li>
 </ul>
 
 <hr>
 
-<h2>📘 16. Ranked Record Book</h2>
+<h2>📘 19. Ranked Record Book</h2>
 
 <p>
-  The Ranked Record Book is a V1.3 SZN-2 improvement that records
-  competitive statistics separately for each active account.
+  The Ranked Record Book records competitive statistics separately
+  for each active account.
 </p>
 
 <h3>Recorded Statistics</h3>
@@ -833,18 +944,17 @@
 
 <hr>
 
-<h2>📅 17. Season 2 – Seasonal Progression</h2>
+<h2>📅 20. Season 2 – Seasonal Progression</h2>
 
 <p>
-  JDAKE V1.3 SZN-2 introduces the second season of the
-  Champion Tournament.
+  Season 2 of the Champion Tournament continues in JDAKE V1.4 ULTRA.
 </p>
 
 <h3>Season Migration Architecture</h3>
 
 <ul>
-  <li>Eligible accounts undergo the Season 2 rank reset.</li>
-  <li>The reset is recorded to prevent repeated migration.</li>
+  <li>Eligible accounts undergo the Season 2 rank reset once.</li>
+  <li>A two-stage prepared/complete marker prevents repeated migration and protects against power loss mid-reset.</li>
   <li>The previous rank is recorded as a Season 1 snapshot.</li>
   <li>Permanent titles and unrelated game progression remain stored separately.</li>
   <li>Season 2 peak-rank information is retained for future rewards.</li>
@@ -866,13 +976,12 @@
 
 <p>
   The SZN-2 ARCHNEMESIS title is deliberately reserved for
-  <strong>V1.6 SZN-3</strong>. It is not an unlockable active
-  reward in V1.3 SZN-2.
+  <strong>V1.6 SZN-3</strong>. It is not yet unlockable.
 </p>
 
 <hr>
 
-<h2>⭐ 18. Player XP and Level Architecture</h2>
+<h2>⭐ 21. Player XP and Level Architecture</h2>
 
 <p>
   Player XP is a separate progression system from the in-run
@@ -921,6 +1030,7 @@
 <tr><td>Level 2 → Level 3</td><td>150 XP</td></tr>
 <tr><td>Level 3 → Level 4</td><td>200 XP</td></tr>
 <tr><td>Level 4 → Level 5</td><td>250 XP</td></tr>
+<tr><td>Level 5 → Level 6</td><td>300 XP</td></tr>
 <tr><td>Level 9 → Level 10</td><td>500 XP</td></tr>
 </tbody>
 </table>
@@ -931,16 +1041,15 @@
 
 <hr>
 
-<h2>👑 19. Player Titles Architecture</h2>
+<h2>👑 22. Player Titles Architecture</h2>
 
 <p>
-  Player Titles are collectible account-specific rewards introduced
-  in V1.3 SZN-2.
+  Player Titles are collectible account-specific rewards.
 </p>
 
 <p>
   The title system uses a dedicated per-account EEPROM record,
-  an unlock mask and a separately stored equipped title.
+  a 16-bit unlock mask and a separately stored equipped title.
 </p>
 
 <h3>Active Titles</h3>
@@ -963,9 +1072,8 @@
 </ul>
 
 <p>
-  Fourteen titles are active in V1.3 SZN-2. The fifteenth
-  title slot is reserved for the future SZN-2 ARCHNEMESIS reward
-  in V1.6 SZN-3.
+  Fourteen titles are active. The fifteenth title slot is reserved
+  for the future SZN-2 ARCHNEMESIS reward in V1.6 SZN-3.
 </p>
 
 <h3>Title Equipment</h3>
@@ -978,7 +1086,7 @@
 
 <hr>
 
-<h2>🐍 20. Snake Garage and Cosmetic Architecture</h2>
+<h2>🐍 23. Snake Garage and Cosmetic Architecture</h2>
 
 <p>
   The Snake Garage stores and manages snake styles and accessories.
@@ -1021,7 +1129,8 @@
 
 <p>
   Equipped snake styles and accessories are stored separately
-  from temporary in-run effects.
+  from temporary in-run effects, with redundant backup and check bytes
+  for snake style reliability.
 </p>
 
 <p>
@@ -1031,7 +1140,7 @@
 
 <hr>
 
-<h2>📅 21. Daily Challenge Architecture</h2>
+<h2>📅 24. Daily Challenge Architecture</h2>
 
 <p>
   The Daily Challenge system provides three objectives per
@@ -1066,7 +1175,7 @@
 
 <hr>
 
-<h2>👤 22. Account Architecture</h2>
+<h2>👤 25. Account Architecture</h2>
 
 <p>
   JDAKE supports up to <strong>six local player accounts</strong>.
@@ -1090,6 +1199,7 @@
   <li>Player Titles.</li>
   <li>Snake skins and accessories.</li>
   <li>Startup screen preferences.</li>
+  <li>Inclusion in the local Wi-Fi Account Leaderboard.</li>
 </ul>
 
 <h3>Account Storage</h3>
@@ -1100,9 +1210,8 @@
 </p>
 
 <p>
-  The account implementation also stores password verification
-  information rather than saving the entered password as ordinary
-  display text.
+  The account implementation hashes passwords using FNV-1a salted
+  with the account's Player ID rather than storing passwords as plain text.
 </p>
 
 <p>
@@ -1112,7 +1221,7 @@
 
 <hr>
 
-<h2>🧑 23. Player Showcase</h2>
+<h2>🧑 26. Player Showcase</h2>
 
 <p>
   The Player Showcase is a dedicated profile screen that displays
@@ -1146,10 +1255,10 @@
 
 <hr>
 
-<h2>💾 24. Save &amp; Resume Architecture</h2>
+<h2>💾 27. Save &amp; Resume Architecture</h2>
 
 <p>
-  V1.3 SZN-2 introduces an account-specific Save &amp; Resume system
+  JDAKE includes an account-specific Save &amp; Resume system
   for eligible game modes.
 </p>
 
@@ -1171,7 +1280,7 @@
 
 <ul>
   <li>Game mode and difficulty.</li>
-  <li>Snake length and segment positions.</li>
+  <li>Snake length and segment positions (stored compactly divided by 4).</li>
   <li>Selected world information.</li>
   <li>Current score and in-run level.</li>
   <li>Food type and position.</li>
@@ -1189,13 +1298,14 @@
   <li>Ranked runs cannot be checkpointed.</li>
   <li>World Mode runs cannot be checkpointed.</li>
   <li>Boss Rush runs cannot be checkpointed.</li>
+  <li>V1.4 special mode runs cannot be checkpointed.</li>
 </ul>
 
 <h3>Data Integrity</h3>
 
 <p>
   Suspended-run records use a magic value, version number and
-  checksum to help validate stored data.
+  checksum to validate stored data.
 </p>
 
 <p>
@@ -1222,10 +1332,11 @@
 
 <hr>
 
-<h2>📊 25. Run Recap Architecture</h2>
+<h2>📊 28. Run Recap Architecture</h2>
 
 <p>
-  Run Recap records information from the player's latest run.
+  Run Recap records information from the player's latest run
+  across all 11 game modes.
 </p>
 
 <h3>Recorded Data</h3>
@@ -1253,10 +1364,10 @@
 
 <hr>
 
-<h2>🧪 26. Hardware Diagnostics Architecture</h2>
+<h2>🧪 29. Hardware Diagnostics Architecture</h2>
 
 <p>
-  V1.3 SZN-2 includes a dedicated Hardware Diagnostics menu
+  JDAKE includes a dedicated Hardware Diagnostics menu
   with four diagnostic tests.
 </p>
 
@@ -1310,10 +1421,10 @@
 
 <hr>
 
-<h2>🚀 27. Custom Startup Screen Architecture</h2>
+<h2>🚀 30. Custom Startup Screen Architecture</h2>
 
 <p>
-  V1.3 SZN-2 introduces five customizable startup screens.
+  JDAKE includes five customizable startup screens.
 </p>
 
 <table>
@@ -1351,7 +1462,7 @@
 
 <hr>
 
-<h2>🎨 28. Display Customization Architecture</h2>
+<h2>🎨 31. Display Customization Architecture</h2>
 
 <h3>OLED Theme Customization</h3>
 
@@ -1370,20 +1481,23 @@
 
 <p>
   Theme settings control the appearance of menus, labels,
-  borders and interface elements.
+  borders and interface elements, alongside hardware SSD1306 contrast control.
 </p>
 
 <h3>TFT Colour Rendering</h3>
 
 <p>
   The TFT Edition uses the ST7789 colour display to provide
-  a full-colour game interface.
+  a full-colour game interface with selectable RGB565 accent themes
+  (Classic cyan, Neon magenta, Minimal silver, Retro amber) and
+  adjustable colour intensity.
 </p>
 
 <ul>
   <li>Colour-coded food identification.</li>
   <li>Distinct power-up indicators.</li>
-  <li>World-specific colour environments.</li>
+  <li>World-specific colour environments and backdrops.</li>
+  <li>Enemy AI role colour coding and magenta Infection highlights.</li>
   <li>Boss attack visual effects.</li>
   <li>Shield-specific protective graphics.</li>
   <li>Custom colour palettes for startup screens.</li>
@@ -1396,7 +1510,7 @@
 
 <hr>
 
-<h2>📊 29. Statistics Architecture</h2>
+<h2>📊 32. Statistics Architecture</h2>
 
 <p>
   The Statistics system provides an overview of gameplay
@@ -1433,12 +1547,12 @@
   <li>Progress toward the next rank.</li>
   <li>Ranked wins and failures.</li>
   <li>Best and current win streak.</li>
-  <li>JRP Shield and Elo Decay information.</li>
+  <li>JRP Shield and 2-hour Elo Decay information.</li>
 </ul>
 
 <hr>
 
-<h2>⚙️ 30. EEPROM and Save-Data Architecture</h2>
+<h2>⚙️ 33. EEPROM and Save-Data Architecture</h2>
 
 <p>
   The ESP32 editions use a 3072-byte EEPROM-compatible allocation.
@@ -1453,6 +1567,11 @@
 <tr><th>System</th><th>EEPROM Area</th></tr>
 </thead>
 <tbody>
+<tr><td>Account Save Slots (6 × 64 bytes)</td><td>0–383</td></tr>
+<tr><td>Last Account &amp; Directory Magic</td><td>510–511</td></tr>
+<tr><td>Account Metadata &amp; Player XP (6 × 32 bytes)</td><td>512 onward</td></tr>
+<tr><td>Ranked Shield &amp; Decay Records</td><td>704 onward</td></tr>
+<tr><td>Display Theme &amp; Contrast Preferences</td><td>800 onward</td></tr>
 <tr><td>Season 2 Records</td><td>900 onward</td></tr>
 <tr><td>Player Titles</td><td>1000 onward</td></tr>
 <tr><td>Ranked Record Book</td><td>1100 onward</td></tr>
@@ -1460,6 +1579,7 @@
 <tr><td>Startup Screen Preferences</td><td>1300 onward</td></tr>
 <tr><td>Suspended Runs</td><td>1400 onward</td></tr>
 <tr><td>Run Recaps</td><td>2300 onward</td></tr>
+<tr><td>V1.4 ULTRA Completion Records &amp; Init Stamp</td><td>2480–2499</td></tr>
 </tbody>
 </table>
 
@@ -1471,7 +1591,7 @@
 <h3>Save Integrity</h3>
 
 <p>
-  Several newer save systems use magic values, version numbers
+  Newer save systems use magic values, version numbers
   and checksums to identify valid records and detect corrupted data.
 </p>
 
@@ -1488,7 +1608,7 @@
 
 <hr>
 
-<h2>🧠 31. Performance and Optimization</h2>
+<h2>🧠 34. Performance and Optimization</h2>
 
 <p>
   Since JDAKE runs on a microcontroller, efficient memory management,
@@ -1498,13 +1618,12 @@
 <h3>ESP32 Optimization</h3>
 
 <ul>
-  <li>Use appropriate display buffers and graphics memory.</li>
-  <li>Use SPI communication for TFT rendering.</li>
-  <li>Keep joystick input processing responsive.</li>
-  <li>Avoid unnecessary EEPROM writes.</li>
-  <li>Reuse shared gameplay and progression logic where practical.</li>
-  <li>Keep each display edition's rendering system separate.</li>
-  <li>Monitor heap usage through Hardware Diagnostics.</li>
+  <li><strong>Scanline Streaming (TFT):</strong> Streams scaled 320 × 170 rows from a 128 × 64 logical canvas via a 640-byte line buffer instead of allocating a 108,800-byte full framebuffer in DRAM.</li>
+  <li><strong>SPI Display Bus:</strong> Uses hardware SPI transactions (<code>startWrite</code> / <code>writePixels</code> / <code>endWrite</code>) for fast TFT refreshes.</li>
+  <li><strong>Debounced Flash Commits:</strong> Batches EEPROM writes after a 1-second quiet period to minimize flash wear and avoid per-frame commit stalls.</li>
+  <li><strong>On-Demand Wi-Fi:</strong> Keeps the Wi-Fi radio powered off (<code>WIFI_OFF</code>) during normal gameplay, enabling SoftAP and HTTP serving only inside the Wi-Fi Leaderboard screen.</li>
+  <li>Keep joystick input processing responsive and reuse shared gameplay logic across editions.</li>
+  <li>Monitor heap usage live through Hardware Diagnostics.</li>
 </ul>
 
 <h3>Legacy Mega Optimization</h3>
@@ -1523,7 +1642,7 @@
 
 <hr>
 
-<h2>🔒 32. Account and Progression Separation</h2>
+<h2>🔒 35. Account and Progression Separation</h2>
 
 <p>
   JDAKE separates persistent player progression from temporary
@@ -1541,6 +1660,7 @@
   <li>Ranked progression.</li>
   <li>World completion flags.</li>
   <li>Seasonal records.</li>
+  <li>V1.4 ULTRA completion flags.</li>
 </ul>
 
 <h3>Temporary Run Data</h3>
@@ -1551,8 +1671,9 @@
   <li>Current score.</li>
   <li>Current combo.</li>
   <li>Active power-up effects.</li>
-  <li>Current boss attack state.</li>
-  <li>Current run timer.</li>
+  <li>Current boss attack state and Adaptive Boss AI direction history.</li>
+  <li>Active enemy snake states and wave counters.</li>
+  <li>Current run and special-mode timers.</li>
 </ul>
 
 <p>
@@ -1563,7 +1684,7 @@
 
 <hr>
 
-<h2>🧾 33. Version Development</h2>
+<h2>🧾 36. Version Development</h2>
 
 <h3>V1.1 ULTRA</h3>
 
@@ -1612,9 +1733,19 @@
   <li>Display-specific rendering improvements.</li>
 </ul>
 
+<h3>V1.4 ULTRA – December 10, 2026</h3>
+
+<ul>
+  <li>Six new game modes: Rival Snake, Blackout Mode, Enemy Wave (10 waves with Scout, Hunter and Blocker AI), Infection Mode, Last Seconds and Starvation Mode.</li>
+  <li>Adaptive Boss AI using an 8-move player history ring buffer to counter dominant movement routes.</li>
+  <li>On-demand Wi-Fi Local Account Leaderboard (<code>JDAKE-ARCADE</code> SoftAP at <code>http://192.168.4.1</code>) reading all 6 local EEPROM accounts.</li>
+  <li>Updated Ranked JRP decay timer to 2 hours (120 minutes) with a 15-minute warning for non-RTC ESP32 builds and safe EEPROM migration on boot.</li>
+  <li>Dedicated V1.4 completion EEPROM records (addresses 2480–2499).</li>
+</ul>
+
 <hr>
 
-<h2>🚀 34. Development Philosophy</h2>
+<h2>🚀 37. Development Philosophy</h2>
 
 <p>
   JDAKE aims to turn the classic Snake game into a feature-rich arcade
@@ -1639,7 +1770,7 @@
 
 <hr>
 
-<h2>🐛 35. Development and Bug Reporting</h2>
+<h2>🐛 38. Development and Bug Reporting</h2>
 
 <p>
   JDAKE development uses separate OLED and TFT branches so that
@@ -1664,7 +1795,7 @@
 
 <hr>
 
-<h2>❤️ 36. Built with Passion</h2>
+<h2>❤️ 39. Built with Passion</h2>
 
 <p>
   JDAKE Snake Game is developed by
@@ -1681,7 +1812,7 @@
 
 <p>
   <strong>One game. Two display editions. Five worlds.
-  Five boss stages. Endless challenges. 🐍</strong>
+  Eleven modes. Endless challenges. 🐍</strong>
 </p>
 
 <h2>🐍 Welcome to JDAKE!</h2>
