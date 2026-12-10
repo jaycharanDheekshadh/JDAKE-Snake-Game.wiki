@@ -1,20 +1,19 @@
-
 <h1>🎮 JDAKE Snake Game – Official Game Manual</h1>
 
 <p>Welcome to the official <strong>JDAKE Snake Game</strong> manual!</p>
 
-<p>JDAKE is a hardware-based Snake game developed by <strong>Jaycharan Dheekshadh</strong>. It combines classic Snake gameplay with multiple game modes, ranked competition, world exploration, boss battles, achievements, accounts and extensive progression systems.</p>
+<p>JDAKE is a hardware-based Snake game developed by <strong>Jaycharan Dheekshadh</strong>. It combines classic Snake gameplay with 11 game modes, ranked competition, world exploration, Adaptive Boss AI battles, an offline Wi-Fi leaderboard, achievements, accounts and extensive progression systems.</p>
 
-<p>This manual covers <strong>JDAKE V1.3 SZN-2</strong>, including its ESP32 OLED Edition and ESP32 TFT Edition.</p>
+<p>This manual covers <strong>JDAKE V1.4 ULTRA</strong>, including its ESP32 OLED Edition and ESP32 TFT Edition.</p>
 
-<p><strong>Current Version: V1.3 SZN-2</strong><br>
-<strong>Version Date: December 6, 2026</strong></p>
+<p><strong>Current Version: V1.4 ULTRA</strong><br>
+<strong>Version Date: December 10, 2026</strong></p>
 
 <hr>
 
 <h2>🖥️ 1. Supported Game Editions</h2>
 
-<p>JDAKE V1.3 SZN-2 supports two separately maintained display editions.</p>
+<p>JDAKE V1.4 ULTRA supports two separately maintained display editions.</p>
 
 <h3>OLED Edition</h3>
 
@@ -34,9 +33,9 @@
 <li>ESP32 Dev Module / ESP32-WROOM</li>
 <li>1.9-inch ST7789 colour TFT display</li>
 <li>170×320 native resolution</li>
-<li>Landscape runtime: 320×170</li>
+<li>Landscape runtime: 320×170 (streamed via a 640-byte scanline buffer)</li>
 <li>HW-504 joystick</li>
-<li>Full-colour interface</li>
+<li>Full-colour RGB565 interface</li>
 <li>Colour-coded food and power-ups</li>
 <li>World-specific visual environments</li>
 <li>Shield-specific protective barrier around the snake's head</li>
@@ -82,12 +81,12 @@
 
 <h3>TFT Food Identification</h3>
 
-<p>The TFT Edition uses colour-coded food visuals to make food types easier to identify during gameplay.</p>
+<p>The TFT Edition uses colour-coded food visuals to make each apple tier easier to identify during gameplay.</p>
 
 <ul>
-<li><strong>Standard:</strong> Regular food.</li>
-<li><strong>Mid:</strong> Medium-value food.</li>
-<li><strong>Premium:</strong> Highest-value food.</li>
+<li><strong>Standard (Red):</strong> Regular 1-point food.</li>
+<li><strong>Mid (Orange):</strong> Medium-value 5-point food.</li>
+<li><strong>Premium (Yellow):</strong> Highest-value 10-point food.</li>
 </ul>
 
 <p>Collect food to increase your score and progress through the game.</p>
@@ -132,16 +131,6 @@
 
 <p>Collect food in succession to build combos.</p>
 
-<p>JDAKE features five combo multiplier tiers.</p>
-
-<ul>
-<li>Tier 1</li>
-<li>Tier 2</li>
-<li>Tier 3</li>
-<li>Tier 4</li>
-<li>Tier 5</li>
-</ul>
-
 <p>Higher combos improve the probability of receiving valuable food and power-ups.</p>
 
 <p>The combo multiplier increases according to consecutive food collections. Combos expire after a period without collecting food.</p>
@@ -161,7 +150,7 @@
 <li><strong>Extreme:</strong> The toughest difficulty.</li>
 </ul>
 
-<p>Complete difficulties and improve your records to demonstrate your skills.</p>
+<p>Complete difficulties and improve your records to demonstrate your skills and appear on the Wi-Fi Leaderboard.</p>
 
 <p>In Normal Mode, reaching a score of 100 clears the selected difficulty.</p>
 
@@ -169,14 +158,20 @@
 
 <h2>🎮 7. Game Modes</h2>
 
-<p>JDAKE offers five main game modes.</p>
+<p>JDAKE V1.4 ULTRA offers <strong>11 game modes</strong>.</p>
 
 <ol>
 <li><strong>Normal Game:</strong> Enjoy the classic Snake experience and improve your score.</li>
-<li><strong>World Mode:</strong> Explore five themed worlds, face challenges and battle bosses.</li>
+<li><strong>World Mode:</strong> Explore five themed worlds, face obstacles and battle Adaptive Boss AI encounters.</li>
 <li><strong>Endless:</strong> Keep playing and aim for your highest possible score.</li>
 <li><strong>Champion Tournament:</strong> Enter the single-player Ranked challenge and climb through 20 ranks.</li>
 <li><strong>Boss Rush:</strong> Fight all five world bosses in a continuous sequence.</li>
+<li><strong>Rival Snake:</strong> An AI rival snake enters the arena—force it to crash or reach a <strong>score of 50</strong> before it does!</li>
+<li><strong>Blackout Mode:</strong> Navigate the arena with only a small circular light radius around your snake's head.</li>
+<li><strong>Enemy Wave:</strong> Defeat <strong>10 escalating waves</strong> of up to 3 AI enemy snakes (<strong>Scout</strong>, <strong>Hunter</strong>, and <strong>Blocker</strong>) ranging from easy to hard.</li>
+<li><strong>Infection Mode:</strong> Your body becomes infected (highlighted in magenta on the TFT Edition)—collect <strong>8 foods within 60 seconds</strong> before the infection spreads from tail to head!</li>
+<li><strong>Last Seconds:</strong> Start with a <strong>30-second</strong> timer on the top HUD—every food collected adds <strong>+2 seconds</strong> (capped at 45 seconds). Survive and set a record!</li>
+<li><strong>Starvation Mode:</strong> Start with 6 segments and watch the <strong>H</strong> hunger timer on the HUD—every <strong>4 seconds</strong> without eating removes 1 tail segment. Lose all segments and it is game over.</li>
 </ol>
 
 <p>The Champion Tournament is an offline, single-player progression mode. It does not use online matchmaking or multiplayer opponents.</p>
@@ -205,7 +200,7 @@
 <li>Each boss encounter starts with <strong>3 lives</strong>.</li>
 <li>Defeat a boss to advance to the next stage with 3 fresh lives.</li>
 <li>Boss Rush takes you directly from one boss battle to the next. Normal world exploration is not repeated between bosses.</li>
-<li>Boss attack patterns include horizontal, vertical and targeted-area attacks.</li>
+<li><strong>Adaptive Boss AI:</strong> Bosses track your recent movement tendencies and counter dominant routes with horizontal beams, vertical beams, or targeted bursts.</li>
 <li>Attack intensity increases as boss health decreases.</li>
 <li>If you lose all 3 lives during a boss battle, the entire Boss Rush attempt resets to Stage 1.</li>
 <li>Boss Rush progress is not saved as a suspended run.</li>
@@ -228,7 +223,7 @@
 
 <h2>🌍 8. Game Worlds</h2>
 
-<p>JDAKE now features <strong>five themed worlds</strong>.</p>
+<p>JDAKE features <strong>five themed worlds</strong>.</p>
 
 <ol>
 <li><strong>Jungle Ruins:</strong> Explore ancient jungle environments.</li>
@@ -255,7 +250,7 @@
 
 <h3>🌊 World 5 – Abyssal Depths</h3>
 
-<p>Abyssal Depths is the fifth world introduced in the expanded V1.3 SZN-2 world system.</p>
+<p>Abyssal Depths is the fifth world introduced in the expanded world system.</p>
 
 <p>Features include:</p>
 
@@ -274,7 +269,7 @@
 
 <ul>
 <li>20 HP</li>
-<li>Distinct attack patterns</li>
+<li>Adaptive Boss AI attack patterns</li>
 <li>Escalating attack phases</li>
 <li>Unique underwater boss environment</li>
 </ul>
@@ -396,7 +391,7 @@
 
 <ul>
 <li>Decay applies at <strong>Gold I and above</strong>.</li>
-<li>After every 2 hours of Ranked inactivity, <strong>100 JRP</strong> is deducted.</li>
+<li>After every 2 hours (120 minutes) of Ranked inactivity, <strong>100 JRP</strong> is deducted.</li>
 <li>A warning appears 15 minutes before the next deduction.</li>
 <li>Playing a Ranked round resets the inactivity timer.</li>
 <li>JRP cannot fall below zero.</li>
@@ -437,7 +432,7 @@
 
 <h2>📅 10. Season 2 – Seasonal Progression</h2>
 
-<p>JDAKE V1.3 SZN-2 introduces the second season of the Champion Tournament.</p>
+<p>Season 2 of the Champion Tournament continues in V1.4 ULTRA.</p>
 
 <h3>Season 2 Rank Reset</h3>
 
@@ -461,7 +456,7 @@
 
 <p>Players who reach ARCHNEMESIS during Season 2 are planned to receive the special <strong>SZN-2 ARCHNEMESIS</strong> legacy title in V1.6 SZN-3.</p>
 
-<p>This future title is reserved and is not an unlockable V1.3 SZN-2 reward.</p>
+<p>This future title is reserved and is not yet unlockable.</p>
 
 <hr>
 
@@ -557,7 +552,7 @@
 
 <h2>👑 14. Player Titles</h2>
 
-<p>Player Titles are collectible account-specific rewards introduced in V1.3 SZN-2.</p>
+<p>Player Titles are collectible account-specific rewards.</p>
 
 <p>Titles are unlocked automatically when their requirements are met. Unlocking a new title does not automatically replace the currently equipped title.</p>
 
@@ -731,7 +726,7 @@
 
 <h2>💾 20. Save &amp; Resume</h2>
 
-<p>JDAKE V1.3 SZN-2 introduces a Save &amp; Resume system for eligible game modes.</p>
+<p>JDAKE includes a Save &amp; Resume system for eligible game modes.</p>
 
 <h3>Supported Modes</h3>
 
@@ -764,6 +759,7 @@
 <li>Ranked runs cannot be saved.</li>
 <li>World Mode runs cannot be saved.</li>
 <li>Boss Rush runs cannot be saved.</li>
+<li>V1.4 special mode runs cannot be saved.</li>
 </ul>
 
 <p>Suspended runs are account-specific and checksum-verified.</p>
@@ -799,7 +795,7 @@
 
 <h2>🧪 22. Hardware Diagnostics</h2>
 
-<p>JDAKE V1.3 SZN-2 includes a dedicated Hardware Diagnostics menu.</p>
+<p>JDAKE includes a dedicated Hardware Diagnostics menu.</p>
 
 <p>It contains four diagnostic tests.</p>
 
@@ -864,7 +860,7 @@
 
 <h3>TFT Colour Interface</h3>
 
-<p>The TFT Edition uses the ST7789 colour display to provide a full-colour game interface.</p>
+<p>The TFT Edition uses the ST7789 colour display to provide a full-colour game interface with selectable TFT themes and colour intensity.</p>
 
 <ul>
 <li>Colour-coded food identification.</li>
@@ -916,7 +912,30 @@
 
 <hr>
 
-<h2>🔧 26. Hardware Requirements</h2>
+<h2>📶 26. Wi-Fi Local Account Leaderboard</h2>
+
+<p>JDAKE V1.4 ULTRA includes an on-demand <strong>ESP32 SoftAP Web Leaderboard</strong> that works completely offline without a router or internet connection.</p>
+
+<h3>How to Use</h3>
+
+<ol>
+<li>Open <strong>Settings → WiFi Leaderboard</strong> to start the ESP32 hotspot.</li>
+<li>Connect any smartphone or computer to the Wi-Fi network <strong><code>JDAKE-ARCADE</code></strong>.</li>
+<li>Open <strong><code>http://192.168.4.1</code></strong> in a web browser.</li>
+<li>View live sorted leaderboard tables across all local accounts stored on the ESP32.</li>
+<li>Press the joystick button at any time to stop the web server and switch Wi-Fi off.</li>
+</ol>
+
+<h3>Displayed Leaderboards</h3>
+
+<ul>
+<li><strong>Champion Tournament:</strong> Ranked by JRP, showing Player Name, Rank, Current Round, and Total JRP.</li>
+<li><strong>Best Difficulty Scores:</strong> Separate sorted tables for Easy, Normal, Hard, and Extreme high scores.</li>
+</ul>
+
+<hr>
+
+<h2>🔧 27. Hardware Requirements</h2>
 
 <h3>Current ESP32 OLED Edition</h3>
 
@@ -949,7 +968,7 @@
 
 <hr>
 
-<h2>🔌 27. ESP32 OLED Edition Connections</h2>
+<h2>🔌 28. ESP32 OLED Edition Connections</h2>
 
 <h3>SSD1306 OLED – GM009605V4.3</h3>
 
@@ -986,7 +1005,7 @@
 
 <hr>
 
-<h2>🔌 28. ESP32 TFT Edition Connections</h2>
+<h2>🔌 29. ESP32 TFT Edition Connections</h2>
 
 <h3>1.9-inch ST7789 TFT – 170×320</h3>
 
@@ -1025,13 +1044,13 @@
 
 <hr>
 
-<h2>🕹️ 29. Legacy Hardware – Arduino Mega 2560</h2>
+<h2>🕹️ 30. Legacy Hardware – Arduino Mega 2560</h2>
 
 <p>The Arduino Mega 2560 was used by earlier JDAKE releases, including V1.1 ULTRA and V1.2 ULTRA.</p>
 
 <p>It remains documented for players using the older Arduino Mega edition.</p>
 
-<p><strong>Important:</strong> The Mega 2560 is legacy hardware and is not the target board for the V1.3 SZN-2 ESP32 editions.</p>
+<p><strong>Important:</strong> The Mega 2560 is legacy hardware and is not the target board for the V1.3+ / V1.4 ULTRA ESP32 editions.</p>
 
 <h3>Legacy OLED Connections</h3>
 
@@ -1064,13 +1083,15 @@
 
 <hr>
 
-<h2>📚 30. Software Libraries</h2>
+<h2>📚 31. Software Libraries</h2>
 
 <h3>OLED Edition</h3>
 
 <ul>
 <li>Wire</li>
 <li>EEPROM (ESP32 Arduino core)</li>
+<li>WiFi (ESP32 Arduino core)</li>
+<li>WebServer (ESP32 Arduino core)</li>
 <li>Adafruit GFX Library</li>
 <li>Adafruit SSD1306</li>
 </ul>
@@ -1080,13 +1101,15 @@
 <ul>
 <li>SPI</li>
 <li>EEPROM (ESP32 Arduino core)</li>
+<li>WiFi (ESP32 Arduino core)</li>
+<li>WebServer (ESP32 Arduino core)</li>
 <li>Adafruit GFX Library</li>
 <li>Adafruit ST7735 and ST7789 Library</li>
 </ul>
 
 <hr>
 
-<h2>💾 31. Saving Your Progress</h2>
+<h2>💾 32. Saving Your Progress</h2>
 
 <p>JDAKE uses non-volatile storage to preserve supported game progress and customization data.</p>
 
@@ -1105,7 +1128,7 @@
 <li>Run Recap information.</li>
 </ul>
 
-<p>The ESP32 OLED and TFT editions use EEPROM-compatible storage, while older Mega versions use the Arduino Mega's built-in EEPROM.</p>
+<p>The ESP32 OLED and TFT editions use 3072-byte EEPROM-compatible storage with debounced flash commits, while older Mega versions use the Arduino Mega's built-in EEPROM.</p>
 
 <p>The OLED and TFT editions use compatible account and progression save layouts.</p>
 
@@ -1113,10 +1136,10 @@
 
 <hr>
 
-<h2>🔌 32. Hardware and Safety Notes</h2>
+<h2>🔌 33. Hardware and Safety Notes</h2>
 
 <ul>
-<li>The ESP32 is the intended platform for V1.3 SZN-2.</li>
+<li>The ESP32 is the intended platform for V1.4 ULTRA.</li>
 <li>ESP32 GPIO pins operate at 3.3V and are not 5V tolerant.</li>
 <li>Power the ESP32 joystick from 3.3V, not 5V.</li>
 <li>Do not connect the OLED and TFT simultaneously using their current shared GPIO assignments without redesigning the wiring.</li>
@@ -1127,7 +1150,7 @@
 
 <hr>
 
-<h2>💡 33. Tips &amp; Tricks</h2>
+<h2>💡 34. Tips &amp; Tricks</h2>
 
 <ul>
 <li>Plan your movements before turning.</li>
@@ -1135,19 +1158,21 @@
 <li>Use power-ups strategically.</li>
 <li>Build combos to improve bonus opportunities.</li>
 <li>Identify standard, mid and premium food before collecting it.</li>
+<li>Vary your movement directions during boss battles so the Adaptive Boss AI cannot easily predict your route.</li>
 <li>Complete achievements and daily tasks.</li>
 <li>Explore all five worlds.</li>
 <li>Defeat all five bosses to conquer Boss Rush.</li>
-<li>Try different difficulties to improve your skills.</li>
+<li>Try all 11 game modes and different difficulties to improve your skills.</li>
 <li>In Champion Tournament, keep earning JRP and protect your rank!</li>
 <li>Use your JRP Shield carefully when facing difficult Ranked rounds.</li>
-<li>Keep an eye on your Elo Decay timer at Gold I and above.</li>
+<li>Keep an eye on your 2-hour Elo Decay timer at Gold I and above.</li>
 <li>Save eligible Normal and Endless runs before leaving the game.</li>
+<li>Open the Wi-Fi Leaderboard from Settings to compare local accounts on a phone or laptop screen.</li>
 </ul>
 
 <hr>
 
-<h2>🐛 34. Bug Reporting</h2>
+<h2>🐛 35. Bug Reporting</h2>
 
 <p>Found a bug or unexpected behaviour?</p>
 
@@ -1173,7 +1198,7 @@
 
 <hr>
 
-<h2>📦 35. Version History</h2>
+<h2>📦 36. Version History</h2>
 
 <h3>V1.1 ULTRA</h3>
 
@@ -1222,18 +1247,27 @@
 <li>Display-specific rendering improvements.</li>
 </ul>
 
+<h3>V1.4 ULTRA</h3>
+
+<ul>
+<li>Six new game modes: Rival Snake, Blackout Mode, Enemy Wave (10 waves with Scout, Hunter, and Blocker AI), Infection Mode, Last Seconds, and Starvation Mode.</li>
+<li>Adaptive Boss AI that tracks player movement tendencies and counters dominant routes.</li>
+<li>On-demand Wi-Fi Local Account Leaderboard (<code>JDAKE-ARCADE</code> hotspot at <code>http://192.168.4.1</code>).</li>
+<li>Updated Ranked JRP decay timer to 2 hours (120 minutes) with a 15-minute warning for non-RTC ESP32 builds and safe EEPROM migration on boot.</li>
+</ul>
+
 <hr>
 
-<h2>❤️ 36. Happy Gaming!</h2>
+<h2>❤️ 37. Happy Gaming!</h2>
 
-<p>Thank you for playing <strong>JDAKE Snake Game V1.3 SZN-2!</strong></p>
+<p>Thank you for playing <strong>JDAKE Snake Game V1.4 ULTRA!</strong></p>
 
-<p>From the original Arduino Mega 2560 edition to the new ESP32 OLED and TFT editions, JDAKE continues to evolve.</p>
+<p>From the original Arduino Mega 2560 edition to the ESP32 OLED and TFT editions, JDAKE continues to evolve.</p>
 
 <h3>Play. Progress. Become a Champion.</h3>
 
 <p><strong>Developed by Jaycharan Dheekshadh</strong></p>
 
-<p><strong>One game. Two display editions. Five worlds. Five boss stages. Endless challenges. 🐍</strong></p>
+<p><strong>One game. Two display editions. Five worlds. Eleven modes. Endless challenges. 🐍</strong></p>
 
 <h2>🐍 Welcome to JDAKE!</h2>
